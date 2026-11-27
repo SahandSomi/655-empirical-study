@@ -1,10 +1,13 @@
-from features.base import FeatureMap
+from features.base import FeatureMap, TabulatedFeatureMap
+from features.fourier import FourierBasis
+from features.polynomial import PolynomialBasis
 from features.state_aggregation import StateAggregation
 
 # Feature maps by name, so command-line tools and parameter sweeps can choose one with a string.
-# Next step: "polynomial" and "fourier" (Sutton & Barto, Section 9.5).
 FEATURES: dict[str, type[FeatureMap]] = {
     "aggregation": StateAggregation,
+    "polynomial": PolynomialBasis,
+    "fourier": FourierBasis,
 }
 
 
@@ -12,9 +15,9 @@ def make_features(name: str, n_states: int, **kwargs) -> FeatureMap:
     """Build a feature map by name.
 
     Args:
-        name (str): A key of FEATURES, e.g. "aggregation".
+        name (str): A key of FEATURES: "aggregation", "polynomial" or "fourier".
         n_states (int): Number of non-terminal states.
-        **kwargs: Passed to the feature map, e.g. n_groups=10 for "aggregation".
+        **kwargs: Passed to the feature map: n_groups=10 for "aggregation", order=5 for the others.
 
     Raises:
         ValueError: If name is not a known feature map.
@@ -29,4 +32,12 @@ def make_features(name: str, n_states: int, **kwargs) -> FeatureMap:
     return cls(n_states=n_states, **kwargs)
 
 
-__all__ = ["FEATURES", "FeatureMap", "StateAggregation", "make_features"]
+__all__ = [
+    "FEATURES",
+    "FeatureMap",
+    "FourierBasis",
+    "PolynomialBasis",
+    "StateAggregation",
+    "TabulatedFeatureMap",
+    "make_features",
+]

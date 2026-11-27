@@ -2,16 +2,23 @@
 
 An empirical study in reinforcement learning on the **1000-state random walk** from Sutton & Barto
 (2018), Example 9.1. The environment's true value function is computed by dynamic programming. A
-**gradient Monte Carlo** agent learns an approximation from experience, using linear features.
-State aggregation is the feature map for now; polynomial and Fourier bases come next.
+**gradient Monte Carlo** agent learns an approximation from experience, using linear features:
+state aggregation (Figure 9.1), or polynomial and Fourier bases (Figure 9.5). Repeated runs over
+seeds, step sizes and feature maps run in parallel processes.
 
 ```
+configs/                      experiment settings, one TOML file per script (edit these)
+  gradient_mc.toml            single run (experiments.gradient_mc_random_walk)
+  sweep.toml                  step-size study (experiments.sweep_gradient_mc)
+  compare_bases.toml          Fourier vs polynomial (experiments.compare_bases)
 env/
   random_walk.py              RandomWalk, transition_model(), true_values(), state_distribution()
   plot_random_walk.py         plots the true value function
 features/
-  base.py                     FeatureMap: the interface every feature map implements
-  state_aggregation.py        StateAggregation (placeholder until polynomial / Fourier)
+  base.py                     FeatureMap interface; TabulatedFeatureMap (x(s) precomputed per state)
+  state_aggregation.py        StateAggregation
+  polynomial.py               PolynomialBasis
+  fourier.py                  FourierBasis
   __init__.py                 make_features(name, ...) picks a feature map by name
 agents/
   gradient_mc.py              GradientMC agent (start / step / end)
@@ -19,7 +26,10 @@ agents/
 experiments/
   gradient_mc_random_walk.py  run_gradient_mc(): one seeded run; CLI + Figure 9.1-style plot
   metrics.py                  rms_value_error(): the square root of VE
-tests/                        pytest suite (33 tests, about 7 s)
+  sweep_gradient_mc.py        sweep(): (config, seed) runs on a process pool; step-size study CLI
+  compare_bases.py            Fourier vs polynomial bases (Figure 9.5)
+  config.py                   reads the TOML settings; command-line options override them
+tests/                        pytest suite (50 tests, about 14 s)
 results/                      generated figures (git-ignored)
 requirement.txt               numpy, matplotlib, pytest
 pytest.ini                    lets pytest import the packages from the repo root
@@ -44,6 +54,59 @@ pip install -r requirement.txt
 If PowerShell refuses to run `Activate.ps1`, run
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. On macOS or Linux, activate with
 `source .venv/bin/activate` instead.
+
+## Run all experiments
+
+Run these from the repo root with the venv active. Each experiment reads its settings from
+`configs/` (see [Experiment settings](#experiment-settings-configs)). Times are for 8 CPUs, where the parallel
+scripts use 6 processes.
+
+| # | command | what it does | output | time |
+|---|---|---|---|---|
+| 1 | `python -m pytest` | runs the test suite | | ~15 s |
+| 2 | `python -m env.plot_random_walk` | true value v_π by dynamic programming | `results/figures/random_walk_true_value.png` | ~2 s |
+| 3 | `python -m experiments.gradient_mc_random_walk` | one 100,000-episode run with state aggregation (Figure 9.1) | `results/figures/gradient_mc_aggregation.png` | ~1 min |
+| 4 | `python -m experiments.sweep_gradient_mc` | step-size study: 4 α × 30 seeds | `results/gradient_mc_sweep/aggregation/` | ~1.5 min |
+| 5 | `python -m experiments.compare_bases` | Fourier vs polynomial, orders 5/10/20 × 30 seeds (Figure 9.5) | `results/compare_bases/` | ~2.5 min |
+
+All five take about 5 minutes.
+
+**PowerShell.** Run all five in order and stop at the first failure:
+
+```powershell
+.venv\Scripts\Activate.ps1
+foreach ($module in "pytest", "env.plot_random_walk", "experiments.gradient_mc_random_walk",
+                    "experiments.sweep_gradient_mc", "experiments.compare_bases") {
+    Write-Host "=== $module"
+    python -m $module
+    if ($LASTEXITCODE -ne 0) { Write-Host "$module failed"; break }
+}
+```
+
+**Git Bash (or macOS / Linux).** In Git Bash, activate the venv first; otherwise `python` is not
+the venv's Python.
+
+```bash
+source .venv/Scripts/activate      # macOS / Linux: source .venv/bin/activate
+set -e                             # stop at the first failure
+python -m pytest
+python -m env.plot_random_walk
+python -m experiments.gradient_mc_random_walk
+python -m experiments.sweep_gradient_mc
+python -m experiments.compare_bases
+```
+
+To change what a script runs, edit its file in `configs/`. To run something different once,
+add options to the command; they override the config file. For example, a step-size study for
+each basis, saved to `results/gradient_mc_sweep/<features>/`:
+
+```bash
+python -m experiments.sweep_gradient_mc --features fourier --order 5 --alphas 1e-5 5e-5 1e-4 5e-4
+python -m experiments.sweep_gradient_mc --features polynomial --order 5 --alphas 1e-5 5e-5 1e-4 5e-4
+```
+
+For a quick check that takes a few seconds, add `--seeds 3 --episodes 500` to the sweep or the
+comparison, or `--episodes 500` to the single run.
 
 ## The random walk (Example 9.5)
 
@@ -124,15 +187,23 @@ subclasses `features.FeatureMap` and provides:
 - `fm(state)`: x(state) for a non-terminal state 1..n. Terminal states have no features; their value is 0.
 - `fm.matrix()`: every x(s) stacked into an n × d array
 
-`StateAggregation(n_states=1000, n_groups=10)` is the only feature map so far. It splits the
-states into contiguous groups (1–100, 101–200, …), and x(s) is 1 for the state's group and 0
-elsewhere. It's a placeholder: polynomial and Fourier bases (Section 9.5) will be added as new
-subclasses and registered in `features.FEATURES`. The agent and experiment code won't change.
+All three feature maps compute x(s) once for every state and look it up during learning. The
+polynomial and Fourier bases first scale the state to s̃ = (s − 1) / 999 ∈ [0, 1].
+
+| name | class | features | count |
+|---|---|---|---|
+| `aggregation` | `StateAggregation(n_states, n_groups=10)` | 1 for the state's group (1–100, 101–200, …), else 0 | `n_groups` |
+| `polynomial` | `PolynomialBasis(n_states, order=5)` | x_i = s̃^i, i = 0..order (Section 9.5.1) | `order + 1` |
+| `fourier` | `FourierBasis(n_states, order=5)` | x_i = cos(iπs̃), i = 0..order (Section 9.5.2) | `order + 1` |
+
+Both bases include the constant feature x₀ = 1. Every feature map has a `label`, such as
+"Fourier basis (order 5)", which the plots use. To add another, subclass `FeatureMap` (or
+`TabulatedFeatureMap`) and register it in `features.FEATURES`.
 
 ```python
 from features import make_features
 
-fm = make_features("aggregation", 1000, n_groups=10)
+fm = make_features("fourier", 1000, order=10)
 ```
 
 ## Gradient Monte Carlo
@@ -156,6 +227,32 @@ for _ in range(1000):
     run_episode(env, agent)
 agent.values()   # v̂ for states 1..1000
 ```
+
+## Experiment settings (`configs/`)
+
+Each experiment script reads its settings from a TOML file in `configs/`. To change an
+experiment, edit its file; each setting has a comment saying what it does.
+
+```toml
+# configs/sweep.toml
+features = "aggregation"   # "aggregation", "polynomial" or "fourier"
+alphas = [1e-5, 2e-5, 5e-5, 1e-4]
+seeds = 30
+episodes = 5000
+```
+
+- **Precedence:** a command-line option, then the config file, then the script's built-in
+  fallback. So `--seeds 5` changes one value for one run without editing the file.
+- **Other files:** `--config path/to/file.toml` uses a different file. For example, keep a copy
+  per study under `configs/`.
+- **Typos:** a key the script doesn't know, such as `episode` instead of `episodes`, stops the
+  script with an error rather than being silently ignored.
+- **Optional settings:** settings with no value (`out`, `out_dir`, `workers`) are commented out.
+  Uncomment them to set them.
+- **Not configurable:** the walk itself (1000 states, jumps of up to 100) is fixed by
+  `N_STATES` and `STEP_RANGE` in `env/random_walk.py`.
+
+The option tables below list each setting's default, which is the value in its config file.
 
 ## Experiment
 
@@ -196,8 +293,9 @@ the middle. With seed 0, the final √VE is 0.0596.
 
 | option | default | meaning |
 |---|---|---|
-| `--features` | `aggregation` | feature map, from `features.FEATURES` |
+| `--features` | `aggregation` | `aggregation`, `polynomial` or `fourier` |
 | `--groups` | 10 | groups for `aggregation` |
+| `--order` | 5 | order for `polynomial` and `fourier` |
 | `--alpha` | 2e-5 | step size |
 | `--episodes` | 100000 | episodes in the run |
 | `--seed` | 0 | environment seed |
@@ -206,23 +304,30 @@ the middle. With seed 0, the final √VE is 0.0596.
 
 ### Parallel sweep: seeds × step sizes
 
-`experiments/sweep_gradient_mc.py` runs every (α, seed) pair as a separate task on a
-`multiprocessing.Pool` of (CPU count − 2) processes, then collects the results and plots them.
-It uses processes rather than threads, because threads can't run pure-Python code in parallel.
+`sweep(configs, seeds, episodes, workers)` in `experiments/sweep_gradient_mc.py` runs every
+(configuration, seed) pair as a separate task on a `multiprocessing.Pool` of (CPU count − 2)
+processes, then collects the results into `errors[config, seed, episode]`. A configuration is
+`Config(features, params, alpha)`, for example `Config("fourier", {"order": 5}, 5e-5)`, so one
+sweep can mix feature maps and step sizes. It uses processes rather than threads, because
+threads can't run pure-Python code in parallel. Parallel results are identical to running the
+same seeds one after another; a test checks this.
+
+Its command line is a step-size study for one feature map:
 
 ```powershell
 python -m experiments.sweep_gradient_mc
-python -m experiments.sweep_gradient_mc --alphas 1e-4 1e-3 1e-2 --seeds 30 --episodes 5000
+python -m experiments.sweep_gradient_mc --features fourier --order 5 --alphas 1e-5 5e-5 1e-4 5e-4
 ```
 
 | option | default | meaning |
 |---|---|---|
+| `--features` | `aggregation` | `aggregation`, `polynomial` or `fourier` |
+| `--groups` / `--order` | 10 / 5 | feature-map size |
 | `--alphas` | 1e-5 2e-5 5e-5 1e-4 | step sizes (up to 7) |
 | `--seeds` | 30 | runs per step size, seeds 0..N−1 |
 | `--episodes` | 5000 | episodes per run |
-| `--groups` | 10 | state-aggregation groups |
 | `--workers` | CPU count − 2 | worker processes |
-| `--out-dir` | `results/gradient_mc_sweep` | output folder |
+| `--out-dir` | `results/gradient_mc_sweep/<features>` | output folder |
 
 It writes three files to the output folder:
 
@@ -232,7 +337,28 @@ It writes three files to the output folder:
 
 The defaults take about 90 s on 6 processes.
 
-Not built yet: polynomial and Fourier bases.
+### Fourier vs polynomial bases (Figure 9.5)
+
+```powershell
+python -m experiments.compare_bases
+```
+
+This runs both bases at orders 5, 10 and 20, with the book's settings: α = 10⁻⁴ for polynomials,
+5×10⁻⁵ for Fourier, 5,000 episodes and 30 seeds. That's 180 runs, about 2 minutes on 6
+processes. It saves `errors.npz` and `learning_curves.png` to `results/compare_bases/`. In the
+plot, colour shows the order and line style shows the basis (solid Fourier, dashed polynomial).
+Options: `--orders`, `--alpha-polynomial`, `--alpha-fourier`, `--seeds`, `--episodes`,
+`--workers` and `--out-dir`.
+
+| basis | final √VE, order 5 | order 10 | order 20 |
+|---|---|---|---|
+| Fourier | 0.052 | 0.054 | 0.056 |
+| polynomial | 0.130 | 0.123 | 0.119 |
+
+As in the book, Fourier features learn faster and reach a much lower error. Order matters little
+here, because the true value is close to linear. Every configuration uses the same seeds, so
+they all see the same episodes. That's why the curves wiggle together, and it makes the
+comparison between bases fairer.
 
 ## Tests
 
@@ -252,12 +378,18 @@ The suite checks:
 - **State distribution.** μ sums to 1, peaks at the start state, and matches visit frequencies
   from 20,000 simulated episodes.
 - **Features.** Group boundaries, uneven splits, one-hot rows, read-only rows, errors for
-  terminal states, and the name registry.
+  terminal states, and the name registry. Polynomial and Fourier values at the ends and middle
+  of the walk, order + 1 features with a constant x₀ = 1, and scaling to [0, 1].
 - **Gradient MC.** Updates match hand-computed values, including in-order updates when a state
   repeats within an episode, and discounting. On a small walk, the average weights converge to
   the μ-weighted average of v_π within each group, which is where Section 9.3 says gradient MC
   with state aggregation should end up.
 - **Runs.** One √VE value is recorded per episode. The same seed gives identical results, and
-  other runs don't affect them. The error decreases over a run.
-- **Plots.** Both plot scripts run and write a PNG.
+  other runs don't affect them. The error decreases over a run, with Fourier features too.
+- **Configs.** Every shipped config file is valid for its script. Config values are used,
+  command-line options override them, and an unknown key is an error.
+- **Parallel sweep.** Results from the process pool are identical to the same runs done one
+  after another, for all three feature maps.
+- **Scripts.** Every script runs with small settings and writes its outputs: the true-value plot,
+  single runs with each feature map, the step-size sweep and the basis comparison.
 

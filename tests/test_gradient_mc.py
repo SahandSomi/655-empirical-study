@@ -179,8 +179,20 @@ def test_run_rejects_features_for_a_different_walk(small_walk):
         run_gradient_mc(StateAggregation(1000, 10), 0.01, 10, 0, v_true, mu, n_states=SMALL_N, step_range=SMALL_R)
 
 
-def test_experiment_script_writes_png(tmp_path, capsys):
+@pytest.mark.parametrize("features", ["aggregation", "polynomial", "fourier"])
+def test_experiment_script_writes_png(tmp_path, capsys, features):
     out = tmp_path / "gradient_mc.png"
-    assert gradient_mc_random_walk.main(["--episodes", "200", "--out", str(out)]) == 0
+    args = ["--features", features, "--order", "5", "--alpha", "1e-4", "--episodes", "200", "--out", str(out)]
+    assert gradient_mc_random_walk.main(args) == 0
     assert out.exists() and out.stat().st_size > 0
     assert "Final RMS value error" in capsys.readouterr().out
+
+
+def test_fourier_features_learn_on_the_small_walk():
+    # Any feature map plugs into the same agent and run; the error should fall over the run.
+    from features import FourierBasis
+
+    v_true, mu = true_values(SMALL_N, SMALL_R), state_distribution(SMALL_N, SMALL_R)
+    # Dense features see every update, so they need a smaller step size than one-hot groups.
+    r = run_gradient_mc(FourierBasis(SMALL_N, order=3), 5e-4, 2000, 0, v_true, mu, n_states=SMALL_N, step_range=SMALL_R)
+    assert r.errors[-200:].mean() < 0.5 * r.errors[:20].mean()

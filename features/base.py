@@ -52,6 +52,47 @@ class FeatureMap(ABC):
             states = range(1, self.n_states + 1)
         return np.array([self(s) for s in states], dtype=float).reshape(-1, self.num_features)
 
+    @property
+    def label(self) -> str:
+        """Short description for plots and logs."""
+        return type(self).__name__
+
     def _check_state(self, state: int) -> None:
         if not 1 <= state <= self.n_states:
             raise ValueError(f"state must be in 1..{self.n_states}, got {state}")
+
+
+class TabulatedFeatureMap(FeatureMap):
+    """A feature map computed once for every state and stored as a read-only table.
+
+    The random walk has few enough states that every x(s) fits in memory, which makes x(s) a
+    row lookup during learning. Row s - 1 of the table is x(s).
+    """
+
+    def __init__(self, n_states: int, table: np.ndarray) -> None:
+        super().__init__(n_states)
+        table = np.array(table, dtype=float)
+        if table.ndim != 2 or table.shape[0] != n_states:
+            raise ValueError(f"table must have shape ({n_states}, d), got {table.shape}")
+        table.setflags(write=False)  # callers get rows of this table; keep them read-only
+        self._table = table
+
+    @property
+    def num_features(self) -> int:
+        return self._table.shape[1]
+
+    def __call__(self, state: int) -> np.ndarray:
+        self._check_state(state)
+        return self._table[state - 1]
+
+    def matrix(self, states: Iterable[int] | None = None) -> np.ndarray:
+        if states is None:
+            return self._table.copy()
+        return super().matrix(states)
+
+
+def unit_interval(n_states: int) -> np.ndarray:
+    """States 1..n_states scaled to [0, 1]: s_tilde = (s - 1) / (n_states - 1). A single state maps to 0."""
+    if n_states == 1:
+        return np.zeros(1)
+    return np.arange(n_states) / (n_states - 1)

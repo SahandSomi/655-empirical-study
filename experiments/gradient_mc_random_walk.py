@@ -25,6 +25,7 @@ import numpy as np
 
 from agents import GradientMC, run_episode
 from env.random_walk import N_STATES, STEP_RANGE, RandomWalk, state_distribution, true_values
+from experiments.config import parse_args
 from experiments.metrics import rms_value_error
 from features import FEATURES, FeatureMap, make_features
 
@@ -90,6 +91,11 @@ def run_gradient_mc(
             progress(episode + 1, errors[episode])
 
     return RunResult(alpha=alpha, seed=seed, errors=errors, lengths=lengths, w=agent.w.copy())
+
+
+def feature_params(name: str, groups: int = 10, order: int = 5) -> dict:
+    """Constructor arguments for the feature map ``name`` from command-line options."""
+    return {"n_groups": groups} if name == "aggregation" else {"order": order}
 
 
 def format_alpha(alpha: float) -> str:
@@ -159,16 +165,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run gradient Monte Carlo once on the 1000-state random walk and plot v_hat.")
     parser.add_argument("--features", choices=sorted(FEATURES), default="aggregation", help="feature map (default: %(default)s)")
     parser.add_argument("--groups", type=int, default=10, help="number of groups for --features aggregation (default: %(default)s)")
+    parser.add_argument("--order", type=int, default=5, help="order for --features polynomial / fourier (default: %(default)s)")
     parser.add_argument("--alpha", type=float, default=2e-5, help="step size (default: %(default)s)")
     parser.add_argument("--episodes", type=int, default=100_000, help="number of episodes (default: %(default)s)")
     parser.add_argument("--seed", type=int, default=0, help="environment seed (default: %(default)s)")
     parser.add_argument("--out", type=Path, default=None, help="figure path (default: results/figures/gradient_mc_<features>.png)")
     parser.add_argument("--show", action="store_true", help="open the figure in a window")
-    args = parser.parse_args(argv)
+    args = parse_args(parser, argv, "gradient_mc.toml")
 
-    feature_kwargs = {"aggregation": {"n_groups": args.groups}}[args.features]
-    feature_label = {"aggregation": f"state aggregation ({args.groups} groups)"}[args.features]
-    features = make_features(args.features, N_STATES, **feature_kwargs)
+    features = make_features(args.features, N_STATES, **feature_params(args.features, args.groups, args.order))
+    feature_label = features.label
     out = args.out or Path(f"results/figures/gradient_mc_{args.features}.png")
 
     v_true = true_values(N_STATES, STEP_RANGE)

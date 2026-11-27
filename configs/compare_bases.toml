@@ -1,0 +1,13 @@
+# Fourier vs polynomial bases (Sutton & Barto, Figure 9.5), run on parallel processes.
+#   python -m experiments.compare_bases
+# Command-line options override these values, e.g. --orders 5 10.
+# These defaults are the book's settings (180 runs, about 2 minutes on 6 processes).
+
+orders = [5, 10, 20]       # basis orders; each is run for both bases (up to 7)
+alpha_polynomial = 1e-4    # step size for the polynomial bases
+alpha_fourier = 5e-5       # step size for the Fourier bases
+seeds = 30                 # runs per configuration, seeds 0..seeds-1
+episodes = 5000            # episodes per run
+
+# workers = 6              # worker processes; default: CPU count - 2
+out_dir = "results/compare_bases"
