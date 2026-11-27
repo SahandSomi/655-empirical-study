@@ -168,3 +168,36 @@ def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: f
     values = np.zeros(n_states + 2)
     values[1:-1] = v
     return values
+
+
+def state_distribution(n_states: int = N_STATES, step_range: int = STEP_RANGE, start_state: int | None = None) -> np.ndarray:
+    """On-policy state distribution mu: the fraction of time spent in each state (Sutton & Barto, eqs. 9.2-9.3).
+
+    The expected number of visits per episode satisfies eta = h + P^T eta, where h puts all of the
+    start probability on the start state. It is solved exactly and normalised: mu = eta / sum(eta).
+
+    Args:
+        n_states (int, optional): Number of non-terminal states. Defaults to N_STATES.
+        step_range (int, optional): Maximum step size in either direction. Defaults to STEP_RANGE.
+        start_state (int | None, optional): State every episode starts in. Defaults to n_states // 2.
+
+    Raises:
+        ValueError: If start_state is out of range.
+
+    Returns:
+        np.ndarray: mu indexed by state number (length n_states + 2), with 0 for both terminal states.
+    """
+
+    if start_state is None:
+        start_state = n_states // 2 if n_states > 1 else 1
+    if not 1 <= start_state <= n_states:
+        raise ValueError(f"start_state must be in 1..{n_states}, got {start_state}")
+
+    P, _, _, _ = transition_model(n_states, step_range)
+    h = np.zeros(n_states)
+    h[start_state - 1] = 1.0
+    eta = np.linalg.solve(np.eye(n_states) - P.T, h)
+
+    mu = np.zeros(n_states + 2)
+    mu[1:-1] = eta / eta.sum()
+    return mu

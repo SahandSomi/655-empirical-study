@@ -1,3 +1,3 @@
-from env.random_walk import RandomWalk, transition_model, true_values
+from env.random_walk import RandomWalk, state_distribution, transition_model, true_values
 
-__all__ = ["RandomWalk", "transition_model", "true_values"]
+__all__ = ["RandomWalk", "state_distribution", "transition_model", "true_values"]

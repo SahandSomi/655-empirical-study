@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from env import plot_random_walk
-from env.random_walk import RandomWalk, transition_model, true_values
+from env.random_walk import RandomWalk, state_distribution, transition_model, true_values
 
 N = 1000
 R = 100
@@ -142,6 +142,29 @@ def test_true_values_small_walk_matches_closed_form():
     # With step_range=1 this is the classic +-1 random walk: v(s) = 2s / (n + 1) - 1.
     values = true_values(n_states=5, step_range=1)
     np.testing.assert_allclose(values, [0, -2 / 3, -1 / 3, 0, 1 / 3, 2 / 3, 0], atol=1e-8)
+
+
+# --- state distribution -------------------------------------------------------
+
+
+def test_state_distribution_properties():
+    mu = state_distribution(N, R)
+    assert mu.shape == (N + 2,)
+    assert mu[0] == 0.0 and mu[-1] == 0.0
+    assert mu.sum() == pytest.approx(1.0)
+    assert np.all(mu[1:-1] > 0)
+    assert np.argmax(mu) == 500  # the start state is visited most
+
+
+def test_state_distribution_matches_simulated_visits():
+    n, r = 20, 4
+    mu = state_distribution(n, r)
+    env = RandomWalk(n_states=n, step_range=r, seed=0)
+    counts = np.zeros(n + 2)
+    for _ in range(20_000):
+        states, _ = run_episode(env)
+        np.add.at(counts, states[:-1], 1)  # every non-terminal state visited in the episode
+    np.testing.assert_allclose(counts / counts.sum(), mu, atol=0.005)
 
 
 # --- visualisation ------------------------------------------------------------
