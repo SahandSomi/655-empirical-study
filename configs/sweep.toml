@@ -7,7 +7,8 @@ groups = 10                # number of groups, used by "aggregation"
 order = 5                  # basis order, used by "polynomial" and "fourier"
 
 alphas = [1e-5, 2e-5, 5e-5, 1e-4]   # step sizes to compare (up to 7)
-seeds = 30                 # runs per step size, seeds 0..seeds-1
+seeds = 30                 # runs per step size, seeds seed_start..seed_start+seeds-1
+seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
 episodes = 5000            # episodes per run
 
 # workers = 6              # worker processes; default: CPU count - 2

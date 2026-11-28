@@ -1,3 +1,5 @@
+"""The 1000-state random walk (Sutton & Barto, Example 9.1): sampler, exact model, v_pi and mu."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -20,7 +22,8 @@ class RandomWalk:
     ``(next_state, reward, terminated)``.
     """
 
-    def __init__(self,n_states: int = N_STATES, step_range: int = STEP_RANGE, start_state: int | None = None, seed: int | None = None) -> None:
+    def __init__(self, n_states: int = N_STATES, step_range: int = STEP_RANGE, start_state: int | None = None,
+                 seed: int | None = None) -> None:
         """Initialize the random walk environment.
 
         Args:
@@ -59,7 +62,6 @@ class RandomWalk:
         Returns:
             int: Initial state of the walker.
         """
-
         if seed is not None:
             self.rng = np.random.default_rng(seed)
         self.state = self.start_state
@@ -75,22 +77,18 @@ class RandomWalk:
         Returns:
             tuple[int, float, bool]: A tuple containing the next state, the reward received, and a boolean indicating if the episode has terminated.
         """
-
         if self.terminated:
             raise RuntimeError("Episode has terminated; call reset() before step().")
 
-        # Draw a random jump from the uniform distribution over the step range.
-
+        # Draw a jump uniformly from {-step_range, ..., -1, 1, ..., step_range}.
         j = int(self.rng.integers(0, 2 * self.step_range))
         jump = j - self.step_range if j < self.step_range else j - self.step_range + 1
         next_state = self.state + jump
 
         if next_state < 1:
             next_state, reward, self.terminated = self.left_terminal, -1.0, True
-
         elif next_state > self.n_states:
             next_state, reward, self.terminated = self.right_terminal, 1.0, True
-
         else:
             reward = 0.0
 
@@ -98,10 +96,8 @@ class RandomWalk:
         return next_state, reward, self.terminated
 
 
-
-
-
-def transition_model(n_states: int = N_STATES, step_range: int = STEP_RANGE) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def transition_model(n_states: int = N_STATES, step_range: int = STEP_RANGE
+                     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Exact one-step transition model of the random walk.
 
     Args:
@@ -111,9 +107,8 @@ def transition_model(n_states: int = N_STATES, step_range: int = STEP_RANGE) -> 
     Returns:
         tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]: A tuple containing the transition probability matrix P, the expected immediate reward r, and the probabilities of terminating on the left and right, p_left and p_right.
     """
-
     _check_sizes(n_states, step_range)
-    p = 1.0 / (2 * step_range) #base probability for each possible jump
+    p = 1.0 / (2 * step_range)  # probability of each possible jump
     idx = np.arange(n_states)  # index i is state i + 1
 
     P = np.zeros((n_states, n_states))
@@ -135,7 +130,8 @@ def transition_model(n_states: int = N_STATES, step_range: int = STEP_RANGE) -> 
     return P, r, p_left, p_right
 
 
-def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: float = 1.0, tol: float = 1e-10, max_iters: int = 500_000,) -> np.ndarray:
+def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: float = 1.0, tol: float = 1e-10,
+                max_iters: int = 500_000) -> np.ndarray:
     """Compute the true state values for the random walk using iterative policy evaluation.
 
     Args:
@@ -143,7 +139,7 @@ def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: f
         step_range (int, optional): Maximum step size in either direction. Defaults to STEP_RANGE.
         gamma (float, optional): Discount factor. Defaults to 1.0.
         tol (float, optional): Convergence tolerance. Defaults to 1e-10.
-        max_iters (int, optional): Maximum number of iterations. Defaults to 100_000.
+        max_iters (int, optional): Maximum number of iterations. Defaults to 500_000.
 
     Raises:
         RuntimeError: If the iterative policy evaluation does not converge within the maximum number of iterations.
@@ -151,7 +147,6 @@ def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: f
     Returns:
         np.ndarray: True state values including terminal states.
     """
-
     P, r, _, _ = transition_model(n_states, step_range)
     v = np.zeros(n_states)
     for _ in range(max_iters):
@@ -170,7 +165,8 @@ def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: f
     return values
 
 
-def state_distribution(n_states: int = N_STATES, step_range: int = STEP_RANGE, start_state: int | None = None) -> np.ndarray:
+def state_distribution(n_states: int = N_STATES, step_range: int = STEP_RANGE,
+                       start_state: int | None = None) -> np.ndarray:
     """On-policy state distribution mu: the fraction of time spent in each state (Sutton & Barto, eqs. 9.2-9.3).
 
     The expected number of visits per episode satisfies eta = h + P^T eta, where h puts all of the
@@ -187,7 +183,6 @@ def state_distribution(n_states: int = N_STATES, step_range: int = STEP_RANGE, s
     Returns:
         np.ndarray: mu indexed by state number (length n_states + 2), with 0 for both terminal states.
     """
-
     if start_state is None:
         start_state = n_states // 2 if n_states > 1 else 1
     if not 1 <= start_state <= n_states:

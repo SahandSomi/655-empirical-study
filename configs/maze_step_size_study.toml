@@ -1,0 +1,20 @@
+# Dyna Maze step-size study at one order: semi-gradient TD(0) vs gradient MC, Fourier and polynomial.
+#   python -m experiments.maze_step_size_study
+# Command-line options override these values, e.g. --order 10 --alphas-per-decade 4.
+# These defaults are 4 lines x 41 step sizes x 30 seeds = 4920 runs (about 3 h 20 min on 6 processes).
+
+bases = ["polynomial", "fourier"]   # each is run with both methods (gradient MC and TD(0))
+order = 20                 # (order + 1)^2 = 441 features
+
+# Normalized step sizes: the agent uses alpha / E_mu[x.x]. The pilot found every line's best
+# step size inside this range.
+alpha_min = 3e-5
+alpha_max = 0.3
+alphas_per_decade = 10     # grid points per factor of 10, evenly spaced on a log scale
+
+seeds = 30                 # runs per (method, basis, step size), seeds seed_start..seed_start+seeds-1
+seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
+episodes = 1000            # episodes per run
+
+# workers = 6              # worker processes; default: CPU count - 2
+out_dir = "results/maze_step_size_study"

@@ -1,0 +1,22 @@
+# Dyna Maze (Example 8.1), random policy, gamma = 0.95: semi-gradient TD(0) vs gradient MC.
+#   python -m experiments.maze_td_vs_mc
+# Command-line options override these values, e.g. --orders 5 --seeds 10.
+# These defaults are 3 orders x 4 (method, basis) lines x 30 seeds = 360 runs (about 13 minutes on 6 processes).
+
+bases = ["polynomial", "fourier"]
+orders = [5, 10, 20]       # one panel per order; 2D bases have (order + 1)^2 features: 36, 121, 441
+
+# Normalized step sizes: the agent uses alpha / E_mu[x.x] (Sutton & Barto, Eq. 9.19), so one value
+# suits every order. Chosen from a pilot (3 seeds, 500 episodes, 2 per decade from 3e-5 to 3e-1)
+# as the best mean sqrt(VE) over all episodes, across orders.
+alpha_mc_polynomial = 1e-4
+alpha_mc_fourier = 3e-3
+alpha_td_polynomial = 3e-3
+alpha_td_fourier = 3e-2
+
+seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
+seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
+episodes = 1000            # episodes per run (about 870 steps each under the random policy)
+
+# workers = 6              # worker processes; default: CPU count - 2
+out_dir = "results/maze_td_vs_mc"

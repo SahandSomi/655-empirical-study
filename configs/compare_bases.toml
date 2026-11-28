@@ -6,7 +6,8 @@
 orders = [5, 10, 20]       # basis orders; each is run for both bases (up to 7)
 alpha_polynomial = 1e-4    # step size for the polynomial bases
 alpha_fourier = 5e-5       # step size for the Fourier bases
-seeds = 30                 # runs per configuration, seeds 0..seeds-1
+seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
+seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
 episodes = 5000            # episodes per run
 
 # workers = 6              # worker processes; default: CPU count - 2

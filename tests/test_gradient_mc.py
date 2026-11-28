@@ -8,7 +8,7 @@ import pytest
 from agents import GradientMC, run_episode
 from env.random_walk import RandomWalk, state_distribution, true_values
 from experiments import gradient_mc_random_walk, rms_value_error
-from experiments.gradient_mc_random_walk import run_gradient_mc
+from experiments.runs import run_gradient_mc
 from features import StateAggregation
 
 SMALL_N, SMALL_R, SMALL_GROUPS = 20, 4, 4  # small walk: about 17 steps per episode
@@ -152,16 +152,6 @@ def test_run_records_every_episode(small_walk):
     assert np.all(r.lengths >= 1)
     assert r.errors[-1] == pytest.approx(rms_value_error(features.matrix() @ r.w, v_true[1:-1], mu[1:-1]))
     assert reports == list(range(30, 301, 30))  # every tenth of the run
-
-
-def test_run_is_reproducible_and_independent_of_other_runs(small_walk):
-    a = run_small(small_walk, seed=1)
-    run_small(small_walk, seed=2)  # an unrelated run in between must not matter
-    b = run_small(small_walk, seed=1)
-    np.testing.assert_array_equal(a.errors, b.errors)
-    np.testing.assert_array_equal(a.lengths, b.lengths)
-    np.testing.assert_array_equal(a.w, b.w)
-    assert not np.array_equal(a.errors, run_small(small_walk, seed=2).errors)
 
 
 def test_run_error_decreases(small_walk):

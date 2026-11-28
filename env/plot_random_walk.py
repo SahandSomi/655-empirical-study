@@ -1,3 +1,7 @@
+"""Plot the true value function of the 1000-state random walk.
+
+    python -m env.plot_random_walk
+"""
 
 from __future__ import annotations
 
@@ -8,14 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from env.random_walk import N_STATES, STEP_RANGE, true_values
-
-# Chart colours (light surface).
-SURFACE = "#ffffff"
-SERIES = "#257de0"
-INK = "#191919"
-INK_SECONDARY = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
+from plotting.style import AXIS, INK_SECONDARY, SERIES, SURFACE, add_titles, save_figure, style_axes
 
 
 def plot_true_values(values: np.ndarray, start_state: int | None = None, ax=None) -> tuple[plt.Figure, plt.Axes]:
@@ -37,19 +34,11 @@ def plot_true_values(values: np.ndarray, start_state: int | None = None, ax=None
     else:
         fig = ax.figure
 
-    ax.set_facecolor(SURFACE)
-
     ax.axhline(0.0, color=AXIS, linewidth=0.8, zorder=1)
     if start_state is not None:
         ax.axvline(start_state, color=AXIS, linewidth=0.8, linestyle="--", zorder=1)
-        ax.annotate(
-            f"start state {start_state}",
-            xy=(start_state, -0.92),
-            xytext=(6, 0),
-            textcoords="offset points",
-            color=INK_SECONDARY,
-            fontsize=9,
-        )
+        ax.annotate(f"start state {start_state}", xy=(start_state, -0.92), xytext=(6, 0),
+                    textcoords="offset points", color=INK_SECONDARY, fontsize=9)
 
     ax.plot(states, values[1:-1], color=SERIES, linewidth=2, zorder=2)
 
@@ -59,42 +48,17 @@ def plot_true_values(values: np.ndarray, start_state: int | None = None, ax=None
         ax.set_xticks([1, 200, 400, 600, 800, 1000])
     ax.set_xlabel("State", color=INK_SECONDARY)
     ax.set_ylabel("Value scale", color=INK_SECONDARY)
-
-    ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(AXIS)
-    ax.tick_params(colors=INK_SECONDARY, labelcolor=INK_SECONDARY)
-
-    ax.set_title(
-        rf"True value $v_\pi$ of the {n_states}-state random walk",
-        loc="left",
-        color=INK,
-        fontsize=12,
-        pad=24,
-    )
-    ax.text(
-        0.0,
-        1.03,
-        rf"{n_states}-state random walk · computed by iterative policy evaluation",
-        transform=ax.transAxes,
-        color=INK_SECONDARY,
-        fontsize=9,
-    )
+    style_axes(ax)
+    add_titles(ax, rf"True value $v_\pi$ of the {n_states}-state random walk",
+               rf"{n_states}-state random walk · computed by iterative policy evaluation")
     fig.tight_layout()
     return fig, ax
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Plot the true value of the 1000-state random walk.")
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=Path("results/figures/random_walk_true_value.png"),
-        help="where to save the figure (default: %(default)s)",
-    )
+    parser.add_argument("--out", type=Path, default=Path("results/figures/random_walk_true_value.png"),
+                        help="where to save the figure (default: %(default)s)")
     parser.add_argument("--show", action="store_true", help="open the figure in a window")
     args = parser.parse_args(argv)
 
@@ -105,12 +69,8 @@ def main(argv: list[str] | None = None) -> int:
 
     fig, _ = plot_true_values(values, start_state=start)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(args.out, dpi=150, facecolor=SURFACE)
+    save_figure(fig, args.out, show=args.show)
     print(f"Saved figure to {args.out}")
-
-    if args.show:
-        plt.show()
-    plt.close(fig)
     return 0
 
 

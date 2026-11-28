@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 
@@ -12,9 +13,9 @@ class FeatureMap(ABC):
     Linear agents use v_hat(s, w) = w @ x(s), so the gradient of v_hat with respect to w is
     x(s). Terminal states have no features: their value is 0 by definition.
 
-    State aggregation is the only implementation for now. PolynomialBasis and FourierBasis
-    (Sutton & Barto, Section 9.5) will subclass this next; they will scale the state to [0, 1]
-    themselves.
+    Implementations: StateAggregation, PolynomialBasis and FourierBasis (Sutton & Barto,
+    Section 9.5). The last two scale the state to [0, 1], or take [0, 1]^k coordinates for a
+    multi-dimensional state such as a maze cell.
     """
 
     def __init__(self, n_states: int) -> None:
@@ -96,3 +97,32 @@ def unit_interval(n_states: int) -> np.ndarray:
     if n_states == 1:
         return np.zeros(1)
     return np.arange(n_states) / (n_states - 1)
+
+
+def state_coordinates(n_states: int, coords: np.ndarray | None) -> np.ndarray:
+    """Coordinates of states 1..n_states as an (n_states, k) array in [0, 1].
+
+    ``coords=None`` means a one-dimensional state, s_tilde = unit_interval(n_states). A
+    multi-dimensional task such as the maze passes its own (n_states, k) coordinates.
+    """
+    if coords is None:
+        return unit_interval(n_states)[:, None]
+    coords = np.array(coords, dtype=float)
+    if coords.ndim == 1:
+        coords = coords[:, None]
+    if coords.ndim != 2 or coords.shape[0] != n_states:
+        raise ValueError(f"coords must have shape ({n_states}, k), got {coords.shape}")
+    if coords.min() < 0 or coords.max() > 1:
+        raise ValueError("coords must lie in [0, 1]")
+    return coords
+
+
+def exponents(order: int, k: int) -> np.ndarray:
+    """Every integer vector c in {0, ..., order}^k, shape ((order + 1)^k, k), in lexicographic order.
+
+    These index the multi-dimensional polynomial and Fourier features (Sutton & Barto, Section 9.5).
+    For k = 1 the rows are 0, 1, ..., order.
+    """
+    if order < 0:
+        raise ValueError(f"order must be >= 0, got {order}")
+    return np.array(list(itertools.product(range(order + 1), repeat=k)), dtype=float).reshape(-1, k)

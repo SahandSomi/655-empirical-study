@@ -1,0 +1,19 @@
+# Step-size study for every basis and order: mean sqrt(VE) against a log-spaced grid of step sizes.
+#   python -m experiments.step_size_study
+# Command-line options override these values, e.g. --alphas-per-decade 4 --seeds 10.
+# These defaults are 6 feature maps x 31 step sizes x 30 seeds = 5580 runs (about 1 h 50 min on 6 processes;
+# 1e-5..1e-3, 21 step sizes, took 73 min).
+
+bases = ["polynomial", "fourier"]   # "aggregation" is not included: it has groups, not an order
+orders = [5, 10, 20]       # each order is run for every basis; up to 3 orders (one colour per line)
+
+alpha_min = 1e-6           # smallest step size
+alpha_max = 1e-3           # largest step size
+alphas_per_decade = 10     # grid points per factor of 10, evenly spaced on a log scale
+
+seeds = 30                 # runs per (basis, order, step size), seeds seed_start..seed_start+seeds-1
+seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
+episodes = 5000            # episodes per run
+
+# workers = 6              # worker processes; default: CPU count - 2
+out_dir = "results/step_size_study"

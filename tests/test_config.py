@@ -2,16 +2,22 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless backend; must be set before pyplot is imported
 
+import argparse
+
 import numpy as np
 import pytest
 
-from experiments import compare_bases, gradient_mc_random_walk, sweep_gradient_mc
-from experiments.config import CONFIG_DIR, load_config
+from experiments import (compare_bases, gradient_mc_random_walk, maze_step_size_study, maze_td_vs_mc,
+                         step_size_study, sweep_gradient_mc)
+from experiments.config import CONFIG_DIR, add_run_args, load_config, seed_list
 
 SCRIPTS = [
     (gradient_mc_random_walk, "gradient_mc.toml"),
     (sweep_gradient_mc, "sweep.toml"),
     (compare_bases, "compare_bases.toml"),
+    (step_size_study, "step_size_study.toml"),
+    (maze_td_vs_mc, "maze_td_vs_mc.toml"),
+    (maze_step_size_study, "maze_step_size_study.toml"),
 ]
 
 
@@ -33,15 +39,20 @@ def test_config_values_are_used_and_command_line_overrides_them(tmp_path):
     config = write_config(tmp_path / "small.toml", f"""
 orders = [2, 3]
 seeds = 2
+seed_start = 7
 episodes = 20
 workers = 2
 out_dir = "{(tmp_path / 'out').as_posix()}"
 """)
     assert compare_bases.main(["--config", config]) == 0
-    assert np.load(tmp_path / "out" / "errors.npz")["errors"].shape == (4, 2, 20)
+    saved = np.load(tmp_path / "out" / "errors.npz")
+    assert saved["errors"].shape == (4, 2, 20)
+    np.testing.assert_array_equal(saved["seeds"], [7, 8])
 
-    assert compare_bases.main(["--config", config, "--seeds", "3", "--orders", "2"]) == 0
-    assert np.load(tmp_path / "out" / "errors.npz")["errors"].shape == (2, 3, 20)
+    assert compare_bases.main(["--config", config, "--seeds", "3", "--seed-start", "0", "--orders", "2"]) == 0
+    saved = np.load(tmp_path / "out" / "errors.npz")
+    assert saved["errors"].shape == (2, 3, 20)
+    np.testing.assert_array_equal(saved["seeds"], [0, 1, 2])
 
 
 def test_unknown_config_key_is_an_error(tmp_path, capsys):
@@ -50,3 +61,27 @@ def test_unknown_config_key_is_an_error(tmp_path, capsys):
         sweep_gradient_mc.main(["--config", config])
     assert exit_info.value.code == 2
     assert "episode" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("text", ["seeds = 0\n", "seed_start = -1\n", "episodes = 2.5\n", "workers = 0\n"])
+def test_bad_run_settings_in_a_config_are_errors(tmp_path, capsys, text):
+    config = write_config(tmp_path / "bad.toml", text)
+    with pytest.raises(SystemExit) as exit_info:
+        compare_bases.main(["--config", config])
+    assert exit_info.value.code == 2
+
+
+@pytest.mark.parametrize("option", [["--seeds", "0"], ["--seed-start", "-3"], ["--episodes", "0"]])
+def test_bad_run_options_are_errors(capsys, option):
+    with pytest.raises(SystemExit) as exit_info:
+        compare_bases.main(option)
+    assert exit_info.value.code == 2
+
+
+def test_add_run_args_and_seed_list():
+    parser = argparse.ArgumentParser()
+    add_run_args(parser, seed_start=1000, episodes=50, out_dir="results/x")
+    args = parser.parse_args([])
+    assert (args.seeds, args.seed_start, args.episodes, args.out_dir.as_posix()) == (30, 1000, 50, "results/x")
+    assert seed_list(args) == list(range(1000, 1030))
+    assert seed_list(parser.parse_args(["--seeds", "2", "--seed-start", "5"])) == [5, 6]

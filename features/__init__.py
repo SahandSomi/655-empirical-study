@@ -17,7 +17,8 @@ def make_features(name: str, n_states: int, **kwargs) -> FeatureMap:
     Args:
         name (str): A key of FEATURES: "aggregation", "polynomial" or "fourier".
         n_states (int): Number of non-terminal states.
-        **kwargs: Passed to the feature map: n_groups=10 for "aggregation", order=5 for the others.
+        **kwargs: Passed to the feature map: n_groups=10 for "aggregation"; order=5 and optional
+            coords (an (n_states, k) array in [0, 1]) for the others.
 
     Raises:
         ValueError: If name is not a known feature map.
