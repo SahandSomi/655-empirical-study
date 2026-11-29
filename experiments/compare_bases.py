@@ -1,16 +1,3 @@
-"""Fourier vs polynomial bases for gradient MC on the 1000-state random walk (Sutton & Barto, Figure 9.5).
-
-Each basis is run at each order for many seeds, in parallel processes. Defaults are the book's
-settings: orders 5, 10 and 20; alpha = 1e-4 for polynomials and 5e-5 for Fourier; 5000 episodes;
-30 seeds. A final comparison, so it uses evaluation seeds 1000..1029, disjoint from the step-size
-studies' seeds 0..29.
-
-    python -m experiments.compare_bases
-    python -m experiments.compare_bases --orders 5 10 --seeds 10 --episodes 2000
-
-Outputs in --out-dir: errors.npz, manifest.json and learning_curves.png.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -29,13 +16,22 @@ MAX_ORDERS = len(COLORS) // len(BASES)  # every (basis, order) line gets its own
 
 
 def plot_comparison(errors: np.ndarray, configs: list[WalkConfig], episodes: int, seeds: list[int]):
-    """Learning curves with one colour per (basis, order), in the fixed categorical order."""
+    """Plot the learning curves comparing Fourier and polynomial bases for gradient MC.
+
+    Args:
+        errors (np.ndarray): Array of errors with shape (num_configs, num_seeds, num_episodes).
+        configs (list[WalkConfig]): List of WalkConfig objects representing the configurations.
+        episodes (int): Number of episodes.
+        seeds (list[int]): List of random seeds used.
+
+    Returns:
+        matplotlib.figure.Figure: The figure containing the learning curves.
+    """
     labels = [basis_label(c.features, c.params["order"]) for c in configs]
     alphas = {c.features: c.alpha for c in configs}
     subtitle = (f"α = {format_alpha(alphas['polynomial'])} polynomial, {format_alpha(alphas['fourier'])} Fourier · "
                 f"{episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI")
-    return plot_learning_curves(errors, labels, "Gradient MC: Fourier vs polynomial bases", subtitle,
-                                colors=COLORS[: len(configs)])
+    return plot_learning_curves(errors, labels, "Gradient MC: Fourier vs polynomial bases", subtitle)
 
 
 def main(argv: list[str] | None = None) -> int:

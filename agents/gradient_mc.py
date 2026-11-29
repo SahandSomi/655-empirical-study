@@ -16,9 +16,8 @@ class GradientMC(LinearAgent):
     where G_t is the return from time t. Each update uses the weights left by the previous one.
 
     The agent follows: ``start(state)``, ``step(reward, state)`` for every
-    non-terminal transition and ``end(reward)`` for the last one. The task follow fix policy, so
+    non-terminal transition and ``end(reward)`` for the last one. The task follows a fixed policy, so
     the agent does not choose actions and these methods return nothing. Learning happens in ``end()``.
-
     """
 
     def start(self, state: int) -> None:
@@ -55,8 +54,8 @@ class GradientMC(LinearAgent):
         self._in_episode = False
 
     def _learn(self, states: list[int], rewards: list[float]) -> None:
-        """
-        Update the weight vector w using the states and rewards from an episode according to the Gradient Monte Carlo rule.
+        """Update w from one episode's states and rewards with the gradient MC rule.
+
         Args:
             states (list[int]): The sequence of states visited in the episode.
             rewards (list[float]): The sequence of rewards received in the episode.

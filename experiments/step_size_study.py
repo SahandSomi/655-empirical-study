@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Step-size study for every basis and order (log-spaced alpha grid).")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
     parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20], help="basis orders (default: %(default)s)")
-    parser.add_argument("--alpha-min", type=float, default=1e-5, help="smallest step size (default: %(default)s)")
+    parser.add_argument("--alpha-min", type=float, default=1e-6, help="smallest step size (default: %(default)s)")
     parser.add_argument("--alpha-max", type=float, default=1e-3, help="largest step size (default: %(default)s)")
     parser.add_argument("--alphas-per-decade", type=int, default=10, help="grid points per factor of 10 (default: %(default)s)")
     add_run_args(parser, seed_start=TUNING_SEED_START, episodes=5000, out_dir="results/step_size_study")

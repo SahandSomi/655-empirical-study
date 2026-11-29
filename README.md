@@ -3,7 +3,7 @@
 An empirical study in reinforcement learning on the **1000-state random walk** from Sutton & Barto
 (2018), Example 9.1. The environment's true value function is computed by dynamic programming. A
 **gradient Monte Carlo** agent learns an approximation from experience, using linear features:
-state aggregation (Figure 9.1), or polynomial and Fourier bases (Figure 9.5). Repeated runs over
+polynomial and Fourier bases (Figure 9.5). Repeated runs over
 seeds, step sizes and feature maps run in parallel processes.
 
 A second problem, the **Dyna Maze** (Example 8.1) under the equiprobable random policy, compares
@@ -15,8 +15,6 @@ configs/                      every setting, as TOML files (edit these)
   __init__.py                 load_config(), load_env_config()
   env/random_walk.toml        the walk: n_states, step_range, gamma (read by env/random_walk.py)
   env/maze.toml               the maze: rows, cols, start, goal, walls, gamma (read by env/maze.py)
-  gradient_mc.toml            single run (experiments.gradient_mc_random_walk)
-  sweep.toml                  step-size study for one feature map (experiments.sweep_gradient_mc)
   compare_bases.toml          Fourier vs polynomial (experiments.compare_bases)
   step_size_study.toml        step sizes for every basis and order (experiments.step_size_study)
   maze_td_vs_mc.toml          maze: TD(0) vs gradient MC (experiments.maze_td_vs_mc)
@@ -28,7 +26,6 @@ env/
   plot_maze.py                heat maps of the maze's v_π and μ
 features/
   base.py                     FeatureMap interface; TabulatedFeatureMap (x(s) precomputed per state)
-  state_aggregation.py        StateAggregation
   polynomial.py               PolynomialBasis (1D, or kD with coords=)
   fourier.py                  FourierBasis (1D, or kD with coords=)
   __init__.py                 make_features(name, ...) picks a feature map by name
@@ -46,9 +43,6 @@ experiments/
   metrics.py                  rms_value_error() (√VE), auc/final summaries, log-spaced step-size grid
   config.py                   reads the TOML settings; shared --seeds / --seed-start / --episodes / --workers / --out-dir
   results.py                  saves each .npz with a manifest.json (settings, seeds, git commit, versions, timing)
-  compare_results.py          checks two result folders hold identical arrays (make repro)
-  gradient_mc_random_walk.py  one run + Figure 9.1-style plot
-  sweep_gradient_mc.py        step-size study for one feature map
   compare_bases.py            Fourier vs polynomial bases (Figure 9.5)
   step_size_study.py          every basis and order over a log-spaced grid of step sizes
   maze_td_vs_mc.py            maze: semi-gradient TD(0) vs gradient MC, 2D bases
@@ -97,8 +91,6 @@ columns follow the [seed policy](#seeds-and-reproducibility).
 |---|---|---|---|---|---|
 | `make test` | `python -m pytest` | runs the test suite | | | ~30 s |
 | `make true-values` | `python -m env.plot_random_walk` and `python -m env.plot_maze` | true v_π of the walk and of the maze | | `results/figures/` | ~2 s |
-| `make single-run` | `python -m experiments.gradient_mc_random_walk` | one 100,000-episode run with state aggregation (Figure 9.1) | 0 | `results/figures/gradient_mc_aggregation.png` | ~1 min |
-| `make sweep` | `python -m experiments.sweep_gradient_mc` | step-size study: 4 α × 30 seeds | 0–29 | `results/gradient_mc_sweep/aggregation/` | ~1.5 min |
 | `make compare-bases` | `python -m experiments.compare_bases` | Fourier vs polynomial, orders 5/10/20 (Figure 9.5) | 1000–1029 | `results/compare_bases/` | ~2.5 min |
 | `make step-size-study` | `python -m experiments.step_size_study` | every basis and order × 31 log-spaced α from 10⁻⁶ to 10⁻³ | 0–29 | `results/step_size_study/` | ~1 h 50 min |
 | `make maze-td-vs-mc` | `python -m experiments.maze_td_vs_mc` | maze: TD(0) vs gradient MC, Fourier and polynomial, orders 5/10/20 | 1000–1029 | `results/maze_td_vs_mc/` | ~13 min |
@@ -109,23 +101,18 @@ Groups of targets:
 | make target | runs | time |
 |---|---|---|
 | `make quick` | every experiment with tiny settings into `results/quick/` (a smoke test) | ~30 s |
-| `make fast` | test, true-values, single-run, sweep, compare-bases, maze-td-vs-mc, figures | ~20 min |
+| `make fast` | test, true-values, compare-bases, maze-td-vs-mc, figures | ~17 min |
 | `make all` | fast, then both step-size studies and the figures again | ~5 h 30 min |
-| `make repro` | small compare-bases and maze runs with 1 and with 4 workers, then an exact comparison | ~20 s |
-| `make clean` / `make clean-all` | delete `results/quick` and `results/repro` / delete all of `results/` (keeps `report/figures`) | |
+| `make repro` | the reproducibility and seed-independence tests (`tests/test_reproducibility.py`) | ~10 s |
+| `make clean` / `make clean-all` | delete `results/quick` / delete all of `results/` and every `__pycache__` (keeps `report/figures`) | |
 
 make stops at the first failure. To change what a script runs, edit its file in `configs/`. To run
 something different once, pass options through `ARGS` (or add them to the `python -m` command);
-they override the config file. For example, a step-size study for each basis, saved to
-`results/gradient_mc_sweep/<features>/`:
+they override the config file. For example, a quick check that takes a few seconds:
 
 ```bash
-make sweep ARGS="--features fourier --order 5 --alphas 1e-5 5e-5 1e-4 5e-4"
-make sweep ARGS="--features polynomial --order 5 --alphas 1e-5 5e-5 1e-4 5e-4"
+make compare-bases ARGS="--orders 5 --seeds 3 --episodes 500 --out-dir results/quick/compare"
 ```
-
-For a quick check that takes a few seconds, add `--seeds 3 --episodes 500` to the sweep or the
-comparison, or `--episodes 500` to the single run.
 
 ## Report figures and PDF
 
@@ -151,9 +138,8 @@ comparison is never measured on the seeds used to tune it:
 
 | purpose | experiments | seeds |
 |---|---|---|
-| tuning: choosing step sizes | `sweep`, `step-size-study`, `maze-step-size-study` | 0–29 |
+| tuning: choosing step sizes | `step-size-study`, `maze-step-size-study` | 0–29 |
 | evaluation: final comparisons | `compare-bases`, `maze-td-vs-mc` | 1000–1029 |
-| illustration | `single-run` (Figure 9.1) | 0 |
 
 Each config has `seeds` (how many) and `seed_start` (the first), so a run uses seeds
 `seed_start .. seed_start + seeds − 1`. `--seed-start` changes it for one run, for example to
@@ -175,10 +161,7 @@ working tree had uncommitted changes, the Python, numpy and matplotlib versions,
 the start time and duration.
 
 **Checks.**
-- `make repro` runs a small compare-bases and maze comparison with 1 worker and again with 4, then
-  `python -m experiments.compare_results results/repro/a results/repro/b` checks that every array
-  is bit-identical (exit status 1 if not).
-- `tests/test_reproducibility.py` checks that the same seed gives bit-identical runs (walk and maze)
+- `make repro` runs `tests/test_reproducibility.py` (also part of `make test`). It checks that the same seed gives bit-identical runs (walk and maze)
   and different seeds give different runs. It also checks that sweeps give the same results with 1
   or 3 workers, match serial runs, and don't change when other configurations or seeds are added,
   and that `seed_start` and the manifest work.
@@ -197,7 +180,7 @@ The two end states are numbered 0 (left) and 1001 (right), so arrays of values c
 directly by state number.
 
 ```python
-from env import RandomWalk
+from env.random_walk import RandomWalk
 
 env = RandomWalk(seed=0)
 state = env.reset()            # 500
@@ -219,7 +202,7 @@ episode has ended raises `RuntimeError`.
 ## True value function
 
 ```python
-from env import true_values
+from env.random_walk import true_values
 
 v = true_values()   # length 1002: v[s] is v_pi(s), and v[0] = v[1001] = 0
 ```
@@ -262,17 +245,15 @@ subclasses `features.FeatureMap` and provides:
 - `fm(state)`: x(state) for a non-terminal state 1..n. Terminal states have no features; their value is 0.
 - `fm.matrix()`: every x(s) stacked into an n × d array
 
-All three feature maps compute x(s) once for every state and look it up during learning. The
+Both feature maps compute x(s) once for every state and look it up during learning. The
 polynomial and Fourier bases first scale the state to s̃ = (s − 1) / 999 ∈ [0, 1].
 
 | name | class | features | count |
 |---|---|---|---|
-| `aggregation` | `StateAggregation(n_states, n_groups=10)` | 1 for the state's group (1–100, 101–200, …), else 0 | `n_groups` |
 | `polynomial` | `PolynomialBasis(n_states, order=5)` | x_i = s̃^i, i = 0..order (Section 9.5.1) | `order + 1` |
 | `fourier` | `FourierBasis(n_states, order=5)` | x_i = cos(iπs̃), i = 0..order (Section 9.5.2) | `order + 1` |
 
-Both bases include the constant feature x₀ = 1. Every feature map has a `label`, such as
-"Fourier basis (order 5)", which the plots use. To add another, subclass `FeatureMap` (or
+Both bases include the constant feature x₀ = 1. To add another, subclass `FeatureMap` (or
 `TabulatedFeatureMap`) and register it in `features.FEATURES`.
 
 ```python
@@ -293,14 +274,14 @@ one episode and returns its length.
 
 ```python
 from agents import GradientMC, run_episode
-from env import RandomWalk
-from features import StateAggregation
+from env.random_walk import RandomWalk
+from features import FourierBasis
 
 env = RandomWalk(seed=0)
-agent = GradientMC(StateAggregation(1000, 10), alpha=2e-5)
+agent = GradientMC(FourierBasis(1000, order=5), alpha=5e-5)
 for _ in range(1000):
     run_episode(env, agent)
-agent.values()   # v̂ for states 1..1000
+v_hat = agent.features.matrix() @ agent.w   # v̂ for states 1..1000
 ```
 
 ## Experiment settings (`configs/`)
@@ -309,11 +290,12 @@ Each experiment script reads its settings from a TOML file in `configs/`. To cha
 experiment, edit its file; each setting has a comment saying what it does.
 
 ```toml
-# configs/sweep.toml
-features = "aggregation"   # "aggregation", "polynomial" or "fourier"
-alphas = [1e-5, 2e-5, 5e-5, 1e-4]
-seeds = 30                 # runs per step size
-seed_start = 0             # seeds 0..29 (tuning); final comparisons use 1000..1029
+# configs/compare_bases.toml
+orders = [5, 10, 20]       # basis orders; each is run for both bases
+alpha_polynomial = 1e-4
+alpha_fourier = 5e-5
+seeds = 30                 # runs per configuration
+seed_start = 1000          # evaluation seeds 1000..1029; step-size studies use 0..29
 episodes = 5000
 ```
 
@@ -325,7 +307,7 @@ episodes = 5000
   script with an error rather than being silently ignored.
 - **Checked values:** `seeds`, `episodes` and `workers` must be integers ≥ 1 and `seed_start` ≥ 0,
   whether they come from the file or the command line.
-- **Optional settings:** settings with no value (`out`, `out_dir`, `workers`) are commented out.
+- **Optional settings:** settings with no value (such as `workers`) are commented out.
   Uncomment them to set them.
 - **Environments:** `configs/env/random_walk.toml` (1000 states, jumps of up to 100, γ = 1) and
   `configs/env/maze.toml` (grid size, start, goal, walls, γ = 0.95) define the environments. The
@@ -341,50 +323,23 @@ The option tables below list each setting's default, which is the value in its c
 `run_gradient_mc(features, alpha, episodes, seed, v_true, mu)` in
 `experiments/runs.py` is one complete run. It builds a fresh environment and
 agent, so it depends only on its arguments and the same seed always gives the same result. It
-returns a `RunResult` with:
-
-- `errors`: the RMS value error √VE after every episode, where VE = Σ μ(s) (v_π(s) − v̂(s))²
-- `lengths`: the number of steps in each episode
-- `w`: the final weights
+returns the RMS value error √VE after every episode, where VE = Σ μ(s) (v_π(s) − v̂(s))².
 
 Averaging over seeds and step-size studies are loops over this function:
 
 ```python
 import numpy as np
-from env import state_distribution, true_values
+from env.random_walk import state_distribution, true_values
 from experiments.runs import run_gradient_mc
 from features import make_features
 
 v_true, mu = true_values(), state_distribution()
-fm = make_features("aggregation", 1000, n_groups=10)
-runs = [run_gradient_mc(fm, 2e-5, 5000, seed, v_true, mu) for seed in range(30)]   # about 75 s
-mean_curve = np.mean([r.errors for r in runs], axis=0)   # mean √VE after each episode
+fm = make_features("fourier", 1000, order=5)
+runs = [run_gradient_mc(fm, 5e-5, 5000, seed, v_true, mu) for seed in range(30)]
+mean_curve = np.mean(runs, axis=0)   # mean √VE after each episode
 ```
 
-To reproduce Figure 9.1, a single run of 100,000 episodes with α = 2×10⁻⁵ and 10 groups (about
-a minute):
-
-```powershell
-python -m experiments.gradient_mc_random_walk
-```
-
-It prints √VE every 10% of the run and saves `results/figures/gradient_mc_aggregation.png`. The
-top panel shows v_π and v̂, and the bottom panel shows μ. The estimate is a staircase that
-crosses the true value near the middle of each group, and the two end groups are pulled toward
-the middle. With seed 0, the final √VE is 0.0596.
-
-| option | default | meaning |
-|---|---|---|
-| `--features` | `aggregation` | `aggregation`, `polynomial` or `fourier` |
-| `--groups` | 10 | groups for `aggregation` |
-| `--order` | 5 | order for `polynomial` and `fourier` |
-| `--alpha` | 2e-5 | step size |
-| `--episodes` | 100000 | episodes in the run |
-| `--seed` | 0 | environment seed |
-| `--out` | `results/figures/gradient_mc_<features>.png` | where to save the figure |
-| `--show` | off | also open the figure in a window |
-
-### Parallel sweep: seeds × step sizes
+### Parallel runs: configurations × seeds
 
 `sweep(configs, seeds, episodes, workers, run, v_true, mu)` in `experiments/parallel.py` runs
 every (configuration, seed) pair as a separate task on a `multiprocessing.Pool` of `workers`
@@ -396,33 +351,6 @@ one sweep can mix feature maps and step sizes, and `run_maze` takes a `MazeConfi
 the whole curve. It uses processes rather than threads, because
 threads can't run pure-Python code in parallel. Parallel results are identical to running the
 same seeds one after another; a test checks this.
-
-Its command line is a step-size study for one feature map:
-
-```powershell
-python -m experiments.sweep_gradient_mc
-python -m experiments.sweep_gradient_mc --features fourier --order 5 --alphas 1e-5 5e-5 1e-4 5e-4
-```
-
-| option | default | meaning |
-|---|---|---|
-| `--features` | `aggregation` | `aggregation`, `polynomial` or `fourier` |
-| `--groups` / `--order` | 10 / 5 | feature-map size |
-| `--alphas` | 1e-5 2e-5 5e-5 1e-4 | step sizes (up to 7) |
-| `--seeds` | 30 | runs per step size |
-| `--seed-start` | 0 | first seed: runs use seeds seed_start .. seed_start + seeds − 1 |
-| `--episodes` | 5000 | episodes per run |
-| `--workers` | CPU count − 2 | worker processes |
-| `--out-dir` | `results/gradient_mc_sweep/<features>` | output folder |
-
-It writes four files to the output folder:
-
-- `manifest.json`: how the results were made (see [Seeds and reproducibility](#seeds-and-reproducibility))
-- `errors.npz`: `errors[α, seed, episode]`, the √VE after every episode of every run
-- `learning_curves.png`: mean √VE per episode for each α, with a 95% confidence band over seeds
-- `step_size.png`: each run's mean √VE over all episodes, plotted against α, with 95% CI error bars
-
-The defaults take about 90 s on 6 processes.
 
 ### Fourier vs polynomial bases (Figure 9.5)
 
@@ -629,13 +557,13 @@ The suite checks:
   with jumps of 1 matches its closed form, v(s) = s/3 − 1.
 - **State distribution.** μ sums to 1, peaks at the start state, and matches visit frequencies
   from 20,000 simulated episodes.
-- **Features.** Group boundaries, uneven splits, one-hot rows, read-only rows, errors for
-  terminal states, and the name registry. Polynomial and Fourier values at the ends and middle
+- **Features.** Read-only rows, errors for terminal states, and the name registry. Polynomial and Fourier values at the ends and middle
   of the walk, order + 1 features with a constant x₀ = 1, and scaling to [0, 1].
 - **Gradient MC.** Updates match hand-computed values, including in-order updates when a state
   repeats within an episode, and discounting. On a small walk, the average weights converge to
   the μ-weighted average of v_π within each group, which is where Section 9.3 says gradient MC
-  with state aggregation should end up.
+  with one-hot group features (state aggregation) should end up. The agent tests use one-hot
+  features from `tests/helpers.py`, whose updates can be checked by hand.
 - **Runs.** One √VE value is recorded per episode. The error decreases over a run, with Fourier
   features too.
 - **Configs.** Every shipped config file is valid for its script. Config values are used,
@@ -646,8 +574,8 @@ The suite checks:
   different runs. Sweeps give identical results with 1 or 3 workers, equal serial runs, and give
   a (configuration, seed) the same result alone or inside a bigger sweep. `seed_start` shifts the
   seeds and is saved; the shipped configs keep tuning seeds (0–29) and evaluation seeds
-  (1000–1029) disjoint. The manifest records settings, seeds, git state and versions, and
-  `compare_results` passes for two reruns and catches a change of 1e-12.
+  (1000–1029) disjoint. The manifest records settings, seeds, environment definitions, git
+  state and versions.
 - **Summaries.** Per-run summaries computed in the workers match the summaries of the full curves,
   and the best step size per line is picked correctly.
 - **Step-size grid.** 10 per decade from 10⁻⁵ to 10⁻³ gives 21 values, evenly spaced on a log scale.
@@ -662,5 +590,5 @@ The suite checks:
 - **Report figures.** `make_figures` writes the four maze PDFs from small maze runs and skips
   results files that are missing.
 - **Scripts.** Every script runs with small settings and writes its outputs: the true-value plots,
-  single runs with each feature map, the step-size sweep, the basis comparison and the maze comparison.
+  the basis comparison, both step-size studies and the maze comparison.
 

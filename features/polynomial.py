@@ -39,7 +39,3 @@ class PolynomialBasis(TabulatedFeatureMap):
         c = exponents(order, self.dims)
         # table[n, i] = prod_j s[n, j] ** c[i, j]  (0 ** 0 = 1)
         super().__init__(n_states, np.prod(s[:, None, :] ** c[None, :, :], axis=2))
-
-    @property
-    def label(self) -> str:
-        return f"polynomial basis (order {self.order})"

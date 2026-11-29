@@ -5,7 +5,7 @@ records sqrt(VE) after each one. The environment's seed is the only source of ra
 agents are deterministic), so a run depends only on its arguments: the same (config, seed) gives
 bit-identical results in any process, in any order, next to any other runs.
 
-- Random walk: ``WalkConfig`` + ``run_random_walk`` (gradient MC; ``run_gradient_mc`` returns more detail)
+- Random walk: ``WalkConfig`` + ``run_random_walk`` (gradient MC, via ``run_gradient_mc``)
 - Dyna Maze:   ``MazeConfig`` + ``run_maze`` (gradient MC or semi-gradient TD(0), 2D bases)
 
 ``run_random_walk`` and ``run_maze`` share the signature ``run(config, episodes, seed, v_true, mu)``
@@ -46,11 +46,6 @@ def line_label(method: str, basis: str) -> str:
     return f"{METHODS[method][0]}, {BASIS_NAMES[basis]}"
 
 
-def feature_params(name: str, groups: int = 10, order: int = 5) -> dict:
-    """Constructor arguments for the feature map ``name`` from command-line options."""
-    return {"n_groups": groups} if name == "aggregation" else {"order": order}
-
-
 # Feature maps this process has built, by key. Building a high-order basis costs more than a short
 # run, so each worker process builds each one once and reuses it (feature maps are read-only).
 _feature_cache: dict = {}
@@ -71,22 +66,11 @@ class WalkConfig:
     """One random-walk setup: a feature map (by name and constructor arguments) and a step size."""
 
     features: str  # a key of features.FEATURES
-    params: dict = field(default_factory=dict)  # e.g. {"n_groups": 10} or {"order": 5}
+    params: dict = field(default_factory=dict)  # e.g. {"order": 5}
     alpha: float = 1e-4
 
     def make_features(self) -> FeatureMap:
         return make_features(self.features, random_walk.N_STATES, **self.params)
-
-
-@dataclass
-class RunResult:
-    """Outcome of one run of gradient MC."""
-
-    alpha: float
-    seed: int
-    errors: np.ndarray  # shape (episodes,): sqrt(VE) after each episode
-    lengths: np.ndarray  # shape (episodes,): steps in each episode
-    w: np.ndarray  # final weights
 
 
 def run_gradient_mc(
@@ -98,8 +82,7 @@ def run_gradient_mc(
     mu: np.ndarray,
     n_states: int = random_walk.N_STATES,
     step_range: int = random_walk.STEP_RANGE,
-    progress: Callable[[int, float], None] | None = None,
-) -> RunResult:
+) -> np.ndarray:
     """Train a fresh gradient MC agent for ``episodes`` episodes on a freshly seeded random walk.
 
     Args:
@@ -111,11 +94,9 @@ def run_gradient_mc(
         mu (np.ndarray): State distribution indexed by state number, from ``state_distribution``.
         n_states (int, optional): Number of non-terminal states. Defaults to N_STATES.
         step_range (int, optional): Maximum jump in either direction. Defaults to STEP_RANGE.
-        progress (Callable[[int, float], None] | None, optional): Called as progress(episode, error)
-            after every tenth of the run. Defaults to None.
 
     Returns:
-        RunResult: Per-episode sqrt(VE) and episode lengths, and the final weights.
+        np.ndarray: sqrt(VE) after each episode, shape (episodes,).
     """
     if features.n_states != n_states:
         raise ValueError(f"features cover {features.n_states} states, the walk has {n_states}")
@@ -125,23 +106,19 @@ def run_gradient_mc(
 
     X = features.matrix()
     v_true_s, mu_s = v_true[1:-1], mu[1:-1]
-    report_every = max(1, episodes // 10)
 
     errors = np.empty(episodes)
-    lengths = np.empty(episodes, dtype=int)
     for episode in range(episodes):
-        lengths[episode] = run_episode(env, agent)
+        run_episode(env, agent)
         errors[episode] = rms_value_error(X @ agent.w, v_true_s, mu_s)
-        if progress is not None and (episode + 1) % report_every == 0:
-            progress(episode + 1, errors[episode])
 
-    return RunResult(alpha=alpha, seed=seed, errors=errors, lengths=lengths, w=agent.w.copy())
+    return errors
 
 
 def run_random_walk(config: WalkConfig, episodes: int, seed: int, v_true: np.ndarray, mu: np.ndarray) -> np.ndarray:
     """One gradient MC run on the random walk; returns sqrt(VE) after every episode."""
     features = cached_features((config.features, tuple(sorted(config.params.items()))), config.make_features)
-    return run_gradient_mc(features, config.alpha, episodes, seed, v_true, mu).errors
+    return run_gradient_mc(features, config.alpha, episodes, seed, v_true, mu)
 
 
 # --- Dyna Maze: gradient MC and semi-gradient TD(0) ------------------------------------

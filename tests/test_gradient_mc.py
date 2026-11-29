@@ -7,9 +7,9 @@ import pytest
 
 from agents import GradientMC, run_episode
 from env.random_walk import RandomWalk, state_distribution, true_values
-from experiments import gradient_mc_random_walk, rms_value_error
+from experiments.metrics import rms_value_error
 from experiments.runs import run_gradient_mc
-from features import StateAggregation
+from helpers import one_hot
 
 SMALL_N, SMALL_R, SMALL_GROUPS = 20, 4, 4  # small walk: about 17 steps per episode
 
@@ -23,20 +23,18 @@ def feed(agent, states, rewards):
 
 
 def tabular_agent(alpha=0.5, gamma=1.0):
-    return GradientMC(StateAggregation(n_states=4, n_groups=4), alpha=alpha, gamma=gamma)
+    return GradientMC(one_hot(4), alpha=alpha, gamma=gamma)
 
 
 @pytest.fixture(scope="module")
 def small_walk():
-    features = StateAggregation(SMALL_N, SMALL_GROUPS)
+    features = one_hot(SMALL_N, SMALL_GROUPS)
     return features, true_values(SMALL_N, SMALL_R), state_distribution(SMALL_N, SMALL_R)
 
 
-def run_small(small_walk, seed, episodes=300, alpha=0.01, progress=None):
+def run_small(small_walk, seed, episodes=300, alpha=0.01):
     features, v_true, mu = small_walk
-    return run_gradient_mc(
-        features, alpha, episodes, seed, v_true, mu, n_states=SMALL_N, step_range=SMALL_R, progress=progress
-    )
+    return run_gradient_mc(features, alpha, episodes, seed, v_true, mu, n_states=SMALL_N, step_range=SMALL_R)
 
 
 # --- agent --------------------------------------------------------------------
@@ -47,7 +45,6 @@ def test_update_matches_hand_computation():
     feed(agent, states=[2, 3], rewards=[0, 1])
     # G_0 = G_1 = 1, and each visited state moves halfway from 0 towards 1.
     np.testing.assert_allclose(agent.w, [0, 0.5, 0.5, 0])
-    assert agent.value(2) == 0.5
 
 
 def test_updates_within_an_episode_are_applied_in_order():
@@ -76,7 +73,7 @@ def test_step_or_end_outside_an_episode_raises():
 
 
 def test_invalid_hyperparameters_raise():
-    features = StateAggregation(4, 4)
+    features = one_hot(4)
     with pytest.raises(ValueError):
         GradientMC(features, alpha=0)
     with pytest.raises(ValueError):
@@ -84,7 +81,7 @@ def test_invalid_hyperparameters_raise():
 
 
 def test_run_episode_is_reproducible_and_only_touches_visited_groups():
-    features = StateAggregation(1000, 10)
+    features = one_hot(1000, 10)  # groups of 100 states
     weights = []
     for _ in range(2):
         agent = GradientMC(features, alpha=0.1)
@@ -95,17 +92,17 @@ def test_run_episode_is_reproducible_and_only_touches_visited_groups():
 
     # Replay the same episode to see which groups were visited.
     env = RandomWalk(seed=3)
-    visited = {features.group(env.reset())}
+    visited = {(env.reset() - 1) // 100}
     terminated = False
     while not terminated:
         state, _, terminated = env.step()
         if not terminated:
-            visited.add(features.group(state))
+            visited.add((state - 1) // 100)
     assert set(np.flatnonzero(weights[0])) == visited
 
 
 def test_converges_to_mu_weighted_average_within_each_group(small_walk):
-    # With state aggregation, gradient MC converges to the mu-weighted average of v_pi within each
+    # With one-hot group features (state aggregation), gradient MC converges to the mu-weighted average of v_pi within each
     # group (Sutton & Barto, Section 9.3). A constant step size keeps w noisy, so compare the
     # average of w over the episodes after a burn-in.
     features, v_true, mu = small_walk
@@ -144,21 +141,16 @@ def test_rms_value_error():
 
 
 def test_run_records_every_episode(small_walk):
-    features, v_true, mu = small_walk
-    reports = []
-    r = run_small(small_walk, seed=0, progress=lambda ep, err: reports.append(ep))
-    assert r.errors.shape == r.lengths.shape == (300,)
-    assert r.alpha == 0.01 and r.seed == 0 and r.w.shape == (SMALL_GROUPS,)
-    assert np.all(r.lengths >= 1)
-    assert r.errors[-1] == pytest.approx(rms_value_error(features.matrix() @ r.w, v_true[1:-1], mu[1:-1]))
-    assert reports == list(range(30, 301, 30))  # every tenth of the run
+    errors = run_small(small_walk, seed=0)
+    assert errors.shape == (300,)
+    assert np.all(errors > 0) and np.all(np.isfinite(errors))
 
 
 def test_run_error_decreases(small_walk):
     features, v_true, mu = small_walk
     initial = rms_value_error(np.zeros(SMALL_N), v_true[1:-1], mu[1:-1])  # error of w = 0
     r = run_small(small_walk, seed=0, episodes=2000, alpha=0.005)
-    first, last = r.errors[:200].mean(), r.errors[-200:].mean()
+    first, last = r[:200].mean(), r[-200:].mean()
     assert last < first
     assert last < 0.6 * initial
 
@@ -166,16 +158,7 @@ def test_run_error_decreases(small_walk):
 def test_run_rejects_features_for_a_different_walk(small_walk):
     _, v_true, mu = small_walk
     with pytest.raises(ValueError):
-        run_gradient_mc(StateAggregation(1000, 10), 0.01, 10, 0, v_true, mu, n_states=SMALL_N, step_range=SMALL_R)
-
-
-@pytest.mark.parametrize("features", ["aggregation", "polynomial", "fourier"])
-def test_experiment_script_writes_png(tmp_path, capsys, features):
-    out = tmp_path / "gradient_mc.png"
-    args = ["--features", features, "--order", "5", "--alpha", "1e-4", "--episodes", "200", "--out", str(out)]
-    assert gradient_mc_random_walk.main(args) == 0
-    assert out.exists() and out.stat().st_size > 0
-    assert "Final RMS value error" in capsys.readouterr().out
+        run_gradient_mc(one_hot(1000, 10), 0.01, 10, 0, v_true, mu, n_states=SMALL_N, step_range=SMALL_R)
 
 
 def test_fourier_features_learn_on_the_small_walk():
@@ -185,4 +168,4 @@ def test_fourier_features_learn_on_the_small_walk():
     v_true, mu = true_values(SMALL_N, SMALL_R), state_distribution(SMALL_N, SMALL_R)
     # Dense features see every update, so they need a smaller step size than one-hot groups.
     r = run_gradient_mc(FourierBasis(SMALL_N, order=3), 5e-4, 2000, 0, v_true, mu, n_states=SMALL_N, step_range=SMALL_R)
-    assert r.errors[-200:].mean() < 0.5 * r.errors[:20].mean()
+    assert r[-200:].mean() < 0.5 * r[:20].mean()

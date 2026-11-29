@@ -7,13 +7,10 @@ import argparse
 import numpy as np
 import pytest
 
-from experiments import (compare_bases, gradient_mc_random_walk, maze_step_size_study, maze_td_vs_mc,
-                         step_size_study, sweep_gradient_mc)
+from experiments import compare_bases, maze_step_size_study, maze_td_vs_mc, step_size_study
 from experiments.config import CONFIG_DIR, add_run_args, load_config, seed_list
 
 SCRIPTS = [
-    (gradient_mc_random_walk, "gradient_mc.toml"),
-    (sweep_gradient_mc, "sweep.toml"),
     (compare_bases, "compare_bases.toml"),
     (step_size_study, "step_size_study.toml"),
     (maze_td_vs_mc, "maze_td_vs_mc.toml"),
@@ -56,9 +53,9 @@ out_dir = "{(tmp_path / 'out').as_posix()}"
 
 
 def test_unknown_config_key_is_an_error(tmp_path, capsys):
-    config = write_config(tmp_path / "typo.toml", "alphas = [1e-4]\nepisode = 10\n")
+    config = write_config(tmp_path / "typo.toml", "orders = [2]\nepisode = 10\n")
     with pytest.raises(SystemExit) as exit_info:
-        sweep_gradient_mc.main(["--config", config])
+        compare_bases.main(["--config", config])
     assert exit_info.value.code == 2
     assert "episode" in capsys.readouterr().err
 

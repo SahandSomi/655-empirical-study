@@ -68,25 +68,6 @@ def state_of(cell: tuple[int, int]) -> int:
         raise ValueError(f"{cell} is a wall or off the grid") from None
 
 
-def cell(state: int) -> tuple[int, int]:
-    """Return the (row, column) of a state (GOAL for state 0).
-
-    Args:
-        state (int): The state number.
-
-    Raises:
-        ValueError: If the state is not in 0..N_STATES.
-
-    Returns:
-        tuple[int, int]: The (row, column) of the state (GOAL for state 0).
-    """
-    if state == 0:
-        return GOAL
-    if not 1 <= state <= N_STATES:
-        raise ValueError(f"state must be in 0..{N_STATES}, got {state}")
-    return CELLS[state - 1]
-
-
 def move(from_cell: tuple[int, int], action: tuple[int, int]) -> tuple[int, int]:
     """Return the cell reached by taking ``action`` from ``from_cell``; blocked moves stay put.
 
@@ -220,7 +201,6 @@ def state_distribution(gamma: float = GAMMA) -> np.ndarray:
     eta = np.linalg.solve(np.eye(N_STATES) - gamma * P.T, h)
     mu = np.zeros(N_STATES + 1)
     mu[1:] = eta / eta.sum()
-    
     return mu
 
 

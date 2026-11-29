@@ -6,15 +6,15 @@ import numpy as np
 import pytest
 
 from env import maze
-from env.maze import GAMMA, GOAL, START, WALLS, Maze, cell, coordinates, state_distribution, state_of, transition_model, true_values
+from env.maze import CELLS, GAMMA, GOAL, START, WALLS, Maze, coordinates, state_distribution, state_of, transition_model, true_values
 
 
 def test_layout_has_46_states_numbered_row_major():
     assert maze.N_STATES == 6 * 9 - len(WALLS) - 1 == 46
-    assert state_of(GOAL) == 0 and cell(0) == GOAL
+    assert state_of(GOAL) == 0
     assert state_of((0, 0)) == 1 and state_of((5, 8)) == 46
-    for s in range(47):
-        assert state_of(cell(s)) == s
+    for s, cell in enumerate(CELLS, start=1):
+        assert state_of(cell) == s
     for wall in WALLS:
         with pytest.raises(ValueError):
             state_of(wall)
@@ -44,7 +44,7 @@ def test_steps_only_reach_neighbours():
     prev = env.reset()
     for _ in range(2000):
         state, _, done = env.step()
-        (r0, c0), (r1, c1) = cell(prev), cell(state)
+        (r0, c0), (r1, c1) = CELLS[prev - 1], (CELLS[state - 1] if state else GOAL)
         assert abs(r0 - r1) + abs(c0 - c1) <= 1
         prev = env.reset() if done else state
 

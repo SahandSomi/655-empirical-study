@@ -23,7 +23,6 @@ class SemiGradientTD0(LinearAgent):
         Args:
             state (int): The initial state of the episode.
         """
-        self._state = state
         self._x = self.features(state)
         self._in_episode = True
 
@@ -38,7 +37,7 @@ class SemiGradientTD0(LinearAgent):
         x_next = self.features(state)
         w = self.w
         w += self.alpha * (reward + self.gamma * (w @ x_next) - w @ self._x) * self._x
-        self._state, self._x = state, x_next
+        self._x = x_next
 
     def end(self, reward: float) -> None:
         """Update from the final transition (its next state is terminal, value 0) and close the episode.

@@ -6,7 +6,7 @@ from features.base import TabulatedFeatureMap, exponents, state_coordinates
 
 
 class FourierBasis(TabulatedFeatureMap):
-    """Fourier cosine basis (Sutton & Barto, Section 9.5.2).
+    """Fourier cosine basis.
 
     With the state scaled to s in [0, 1]^k, there is one feature for every integer vector
     c in {0, ..., order}^k:
@@ -36,8 +36,4 @@ class FourierBasis(TabulatedFeatureMap):
         self.order = order
         s = state_coordinates(n_states, coords)
         self.dims = s.shape[1]
-        super().__init__(n_states, np.cos(np.pi * s @ exponents(order, self.dims).T))
-
-    @property
-    def label(self) -> str:
-        return f"Fourier basis (order {self.order})"
+        super().__init__(n_states, np.cos(np.pi * s @ exponents(self.order, self.dims).T))

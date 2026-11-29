@@ -4,11 +4,12 @@ import pytest
 from agents import GradientMC, SemiGradientTD0, run_episode
 from env.maze import GAMMA, N_STATES, Maze, state_distribution, true_values
 from experiments.metrics import rms_value_error
-from features import StateAggregation, TabulatedFeatureMap
+from features import TabulatedFeatureMap
+from helpers import one_hot
 
 
 def tabular(n):
-    return StateAggregation(n_states=n, n_groups=n)  # one-hot features
+    return one_hot(n)
 
 
 def test_step_and_end_updates_by_hand():
@@ -22,7 +23,6 @@ def test_step_and_end_updates_by_hand():
     agent.end(-1.0)
     # delta = -1 - (0.87 + 0.4) = -2.27; w += 0.5 * -2.27 * [1, 1]
     np.testing.assert_allclose(agent.w, [0.87 - 1.135, 0.4 - 1.135])
-    assert agent.value(2) == pytest.approx(agent.w.sum())
 
 
 def test_learns_during_the_episode_unlike_mc():
@@ -57,4 +57,4 @@ def test_tabular_td_approaches_the_true_maze_values():
     initial = rms_value_error(np.zeros(N_STATES), v_true[1:], mu[1:])
     for _ in range(300):
         run_episode(env, agent)
-    assert rms_value_error(agent.values(), v_true[1:], mu[1:]) < 0.15 * initial
+    assert rms_value_error(agent.features.matrix() @ agent.w, v_true[1:], mu[1:]) < 0.15 * initial

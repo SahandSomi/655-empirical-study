@@ -15,13 +15,12 @@ from env.random_walk import N_STATES, STEP_RANGE, true_values
 from plotting.style import AXIS, INK_SECONDARY, SERIES, SURFACE, add_titles, save_figure, style_axes
 
 
-def plot_true_values(values: np.ndarray, start_state: int | None = None, ax=None) -> tuple[plt.Figure, plt.Axes]:
+def plot_true_values(values: np.ndarray, start_state: int | None = None) -> tuple[plt.Figure, plt.Axes]:
     """Plot the true state values for the random walk.
 
     Args:
         values (np.ndarray): True state values including terminal states.
         start_state (int | None, optional): The starting state to highlight. Defaults to None.
-        ax (matplotlib.axes.Axes, optional): The axes to plot on. Defaults to None.
 
     Returns:
         tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]: The figure and axes objects containing the plot.
@@ -29,10 +28,7 @@ def plot_true_values(values: np.ndarray, start_state: int | None = None, ax=None
     n_states = len(values) - 2
     states = np.arange(1, n_states + 1)
 
-    if ax is None:
-        fig, ax = plt.subplots(figsize=(7.5, 4.5), facecolor=SURFACE)
-    else:
-        fig = ax.figure
+    fig, ax = plt.subplots(figsize=(7.5, 4.5), facecolor=SURFACE)
 
     ax.axhline(0.0, color=AXIS, linewidth=0.8, zorder=1)
     if start_state is not None:
@@ -56,6 +52,14 @@ def plot_true_values(values: np.ndarray, start_state: int | None = None, ax=None
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Plot the true value of the 1000-state random walk.
+
+    Args:
+        argv (list[str] | None, optional): Command-line arguments. Defaults to None.
+
+    Returns:
+        int: Exit code (0 for success).
+    """
     parser = argparse.ArgumentParser(description="Plot the true value of the 1000-state random walk.")
     parser.add_argument("--out", type=Path, default=Path("results/figures/random_walk_true_value.png"),
                         help="where to save the figure (default: %(default)s)")

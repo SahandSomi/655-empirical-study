@@ -1,11 +1,3 @@
-"""Reproducibility and seed independence.
-
-A run's result must depend only on its own (configuration, seed): not on the process it ran in,
-the number of workers, the order tasks finished, or which other runs shared the sweep. Different
-seeds must give different (independent) runs. The shipped configs must keep tuning seeds
-(step-size studies) and evaluation seeds (final comparisons) apart.
-"""
-
 import json
 
 import matplotlib
@@ -16,19 +8,19 @@ import numpy as np
 import pytest
 
 from env.random_walk import state_distribution, true_values
-from experiments import compare_bases, compare_results, maze_td_vs_mc
+from experiments import compare_bases, maze_td_vs_mc
 from experiments.config import CONFIG_DIR, EVALUATION_SEED_START, TUNING_SEED_START, load_config
 from experiments.parallel import sweep
 from experiments.results import MANIFEST
 from experiments.runs import MazeConfig, WalkConfig, maze_truth, run_gradient_mc, run_maze, run_random_walk, walk_truth
-from features import StateAggregation
+from helpers import one_hot
 
 SMALL_N, SMALL_R = 20, 4  # small walk: about 17 steps per episode
 
 
 @pytest.fixture(scope="module")
 def small_walk():
-    return StateAggregation(SMALL_N, 4), true_values(SMALL_N, SMALL_R), state_distribution(SMALL_N, SMALL_R)
+    return one_hot(SMALL_N, 4), true_values(SMALL_N, SMALL_R), state_distribution(SMALL_N, SMALL_R)
 
 
 def run_small(small_walk, seed):
@@ -43,16 +35,14 @@ def test_walk_run_is_reproducible_and_unaffected_by_other_runs(small_walk):
     a = run_small(small_walk, seed=1)
     run_small(small_walk, seed=2)  # an unrelated run in between must not matter
     b = run_small(small_walk, seed=1)
-    np.testing.assert_array_equal(a.errors, b.errors)
-    np.testing.assert_array_equal(a.lengths, b.lengths)
-    np.testing.assert_array_equal(a.w, b.w)
+    np.testing.assert_array_equal(a, b)
 
 
 def test_different_seeds_give_different_walk_runs(small_walk):
     runs = [run_small(small_walk, seed) for seed in (0, 1, 2, 1000, 1001)]
     for i in range(len(runs)):
         for j in range(i + 1, len(runs)):
-            assert not np.array_equal(runs[i].lengths, runs[j].lengths)
+            assert not np.array_equal(runs[i], runs[j])
 
 
 def test_maze_run_is_reproducible_and_seeds_differ():
@@ -67,7 +57,6 @@ def test_maze_run_is_reproducible_and_seeds_differ():
 # --- sweeps: results don't depend on workers, order or neighbours -------------------------
 
 WALK_CONFIGS = [
-    WalkConfig("aggregation", {"n_groups": 10}, 1e-4),
     WalkConfig("fourier", {"order": 3}, 1e-4),
     WalkConfig("polynomial", {"order": 3}, 1e-3),
 ]
@@ -78,17 +67,17 @@ def test_parallel_walk_sweep_equals_serial_runs_for_any_worker_count():
     v_true, mu = walk_truth()
     one = sweep(WALK_CONFIGS, seeds, episodes, 1, run_random_walk, v_true, mu)
     three = sweep(WALK_CONFIGS, seeds, episodes, 3, run_random_walk, v_true, mu)
-    assert one.shape == (3, 2, episodes)
+    assert one.shape == (2, 2, episodes)
     np.testing.assert_array_equal(one, three)
     for i, config in enumerate(WALK_CONFIGS):
         for j, seed in enumerate(seeds):
             serial = run_gradient_mc(config.make_features(), config.alpha, episodes, seed, v_true, mu)
-            np.testing.assert_array_equal(one[i, j], serial.errors)
+            np.testing.assert_array_equal(one[i, j], serial)
 
 
 def test_run_does_not_depend_on_the_rest_of_the_sweep():
     v_true, mu = walk_truth()
-    config, seed, episodes = WALK_CONFIGS[1], 5, 30
+    config, seed, episodes = WALK_CONFIGS[0], 5, 30
     alone = sweep([config], [seed], episodes, 1, run_random_walk, v_true, mu)[0, 0]
     crowd = sweep(WALK_CONFIGS[::-1], [3, seed, 1004], episodes, 3, run_random_walk, v_true, mu)
     np.testing.assert_array_equal(alone, crowd[1, 1])  # same (config, seed), other position and neighbours
@@ -106,7 +95,7 @@ def test_parallel_maze_sweep_equals_serial_runs():
 
 # --- seed policy ---------------------------------------------------------------------
 
-TUNING_CONFIGS = ["sweep.toml", "step_size_study.toml", "maze_step_size_study.toml"]
+TUNING_CONFIGS = ["step_size_study.toml", "maze_step_size_study.toml"]
 EVALUATION_CONFIGS = ["compare_bases.toml", "maze_td_vs_mc.toml"]
 
 
@@ -153,16 +142,3 @@ def test_manifest_records_settings_seeds_git_and_versions(tmp_path):
     assert {"python", "numpy", "matplotlib", "platform"} <= set(manifest["environment"])
     assert manifest["timing"]["seconds"] >= 0
 
-
-def test_compare_results_passes_for_reruns_and_catches_differences(tmp_path, capsys):
-    a, b = tmp_path / "a", tmp_path / "b"
-    run_maze_script(a / "maze", workers=1)
-    run_maze_script(b / "maze", workers=2)
-    assert compare_results.main([str(a), str(b)]) == 0
-    assert "Identical" in capsys.readouterr().out
-
-    data = dict(np.load(b / "maze" / "errors.npz"))
-    data["errors"][0, 0, 0] += 1e-12  # the smallest change must be caught
-    np.savez(b / "maze" / "errors.npz", **data)
-    assert compare_results.main([str(a), str(b)]) == 1
-    assert "errors" in capsys.readouterr().out

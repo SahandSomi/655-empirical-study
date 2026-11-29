@@ -5,7 +5,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from plotting.style import COLORS, INK_SECONDARY, SERIES, SURFACE, add_titles, format_alpha, style_axes, style_legend
+from plotting.style import COLORS, INK_SECONDARY, SURFACE, add_titles, format_alpha, style_axes, style_legend
 
 RVE_LABEL = r"RMS value error $\sqrt{\overline{VE}}$"
 
@@ -17,47 +17,22 @@ def mean_and_ci(x: np.ndarray, axis: int = 0) -> tuple[np.ndarray, np.ndarray]:
     return x.mean(axis=axis), half
 
 
-def plot_learning_curves(errors: np.ndarray, labels: list[str], title: str, subtitle: str,
-                         colors: list[str] | None = None, linestyles: list[str] | None = None):
+def plot_learning_curves(errors: np.ndarray, labels: list[str], title: str, subtitle: str):
     """Mean sqrt(VE) per episode for each configuration, with a 95% CI band over seeds.
 
-    ``errors[config, seed, episode]``. Returns ``(fig, ax)``.
+    ``errors[config, seed, episode]``; line k gets COLORS[k]. Returns ``(fig, ax)``.
     """
-    colors = colors or COLORS[: len(labels)]
-    linestyles = linestyles or ["-"] * len(labels)
     fig, ax = plt.subplots(figsize=(7.5, 4.8), facecolor=SURFACE)
     episodes = np.arange(1, errors.shape[2] + 1)
     for i, label in enumerate(labels):
         mean, half = mean_and_ci(errors[i])
-        ax.fill_between(episodes, mean - half, mean + half, color=colors[i], alpha=0.2, linewidth=0)
-        ax.plot(episodes, mean, color=colors[i], linestyle=linestyles[i], linewidth=2, label=label)
+        ax.fill_between(episodes, mean - half, mean + half, color=COLORS[i], alpha=0.2, linewidth=0)
+        ax.plot(episodes, mean, color=COLORS[i], linewidth=2, label=label)
     ax.set_xlim(1, episodes[-1])
     ax.set_ylim(bottom=0)
     ax.set_xlabel("Episode", color=INK_SECONDARY)
     ax.set_ylabel(RVE_LABEL, color=INK_SECONDARY)
     style_legend(ax.legend(frameon=False, loc="upper right"))
-    style_axes(ax)
-    add_titles(ax, title, subtitle)
-    fig.tight_layout()
-    return fig, ax
-
-
-def plot_step_size(errors: np.ndarray, alphas: list[float], title: str, subtitle: str):
-    """Mean sqrt(VE) over all episodes of a run, against alpha, with 95% CI error bars over seeds.
-
-    ``errors[alpha, seed, episode]``. Returns ``(fig, ax)``.
-    """
-    fig, ax = plt.subplots(figsize=(7.5, 4.8), facecolor=SURFACE)
-    mean, half = mean_and_ci(errors.mean(axis=2), axis=1)  # one number per run, then over seeds
-    ax.errorbar(alphas, mean, yerr=half, color=SERIES, linewidth=2, marker="o", markersize=8,
-                capsize=4, markeredgecolor=SURFACE, markeredgewidth=2)
-    ax.set_xscale("log")
-    ax.set_xticks(alphas)
-    ax.set_xticklabels([format_alpha(a) for a in alphas])
-    ax.minorticks_off()
-    ax.set_ylim(bottom=0)
-    ax.set_xlabel(r"Step size $\alpha$", color=INK_SECONDARY)
-    ax.set_ylabel(r"Mean $\sqrt{\overline{VE}}$ over all episodes", color=INK_SECONDARY)
     style_axes(ax)
     add_titles(ax, title, subtitle)
     fig.tight_layout()

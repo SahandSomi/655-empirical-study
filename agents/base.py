@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
-
 import numpy as np
 
 from features.base import FeatureMap
@@ -29,35 +27,12 @@ class LinearAgent:
             raise ValueError(f"alpha must be > 0, got {alpha}")
         if not 0 <= gamma <= 1:
             raise ValueError(f"gamma must be in [0, 1], got {gamma}")
-        
+
         self.features = features
         self.alpha = alpha
         self.gamma = gamma
         self.w = np.zeros(features.num_features)
         self._in_episode = False
-
-    def value(self, state: int) -> float:
-        """Return the estimated value for a single state.
-
-        Args:
-            state (int): The state for which to estimate the value.
-
-        Returns:
-            float: The estimated value of the given state.
-        """
-        return float(self.w @ self.features(state))
-
-    def values(self, states: Iterable[int] | None = None) -> np.ndarray:
-        """Return the estimated values for multiple states.
-
-        Args:
-            states (Iterable[int] | None, optional): The states for which to estimate the values.
-                If None, estimates for all states are returned. Defaults to None.
-
-        Returns:
-            np.ndarray: The estimated values of the given states.
-        """
-        return self.features.matrix(states) @ self.w
 
     def _check_in_episode(self) -> None:
         """Check if an episode is currently in progress.

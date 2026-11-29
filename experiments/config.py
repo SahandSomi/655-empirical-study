@@ -3,9 +3,9 @@
 Every experiment script reads its default settings from a config file. The order of precedence
 is: command-line option > config file > the script's built-in fallback.
 
-    python -m experiments.sweep_gradient_mc                          # configs/sweep.toml
-    python -m experiments.sweep_gradient_mc --config my_sweep.toml   # another file
-    python -m experiments.sweep_gradient_mc --seeds 5                # override one value
+    python -m experiments.compare_bases                            # configs/compare_bases.toml
+    python -m experiments.compare_bases --config my_compare.toml   # another file
+    python -m experiments.compare_bases --seeds 5                  # override one value
 
 Seeds: a run with ``seeds = N`` and ``seed_start = S`` uses seeds S, S+1, ..., S+N-1. Step-size
 (tuning) studies use seed_start = 0; the final comparisons use seed_start = 1000, so they are
@@ -38,18 +38,16 @@ def non_negative_int(text: str) -> int:
     return value
 
 
-def add_run_args(parser: argparse.ArgumentParser, *, seed_start: int, episodes: int, out_dir: str | None,
-                 seeds: int = 30, out_dir_help: str | None = None) -> None:
+def add_run_args(parser: argparse.ArgumentParser, *, seed_start: int, episodes: int, out_dir: str) -> None:
     """Add the options every sweep script shares: --seeds, --seed-start, --episodes, --workers, --out-dir."""
-    parser.add_argument("--seeds", type=positive_int, default=seeds,
+    parser.add_argument("--seeds", type=positive_int, default=30,
                         help="runs per configuration (default: %(default)s)")
     parser.add_argument("--seed-start", type=non_negative_int, default=seed_start,
                         help="first seed; runs use seeds seed_start .. seed_start + seeds - 1 (default: %(default)s)")
     parser.add_argument("--episodes", type=positive_int, default=episodes, help="episodes per run (default: %(default)s)")
     parser.add_argument("--workers", type=positive_int, default=default_workers(),
                         help="worker processes (default: CPU count - 2 = %(default)s)")
-    parser.add_argument("--out-dir", type=Path, default=None if out_dir is None else Path(out_dir),
-                        help=out_dir_help or "output folder (default: %(default)s)")
+    parser.add_argument("--out-dir", type=Path, default=Path(out_dir), help="output folder (default: %(default)s)")
 
 
 def seed_list(args: argparse.Namespace) -> list[int]:

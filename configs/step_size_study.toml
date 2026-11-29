@@ -4,7 +4,7 @@
 # These defaults are 6 feature maps x 31 step sizes x 30 seeds = 5580 runs (about 1 h 50 min on 6 processes;
 # 1e-5..1e-3, 21 step sizes, took 73 min).
 
-bases = ["polynomial", "fourier"]   # "aggregation" is not included: it has groups, not an order
+bases = ["polynomial", "fourier"]
 orders = [5, 10, 20]       # each order is run for every basis; up to 3 orders (one colour per line)
 
 alpha_min = 1e-6           # smallest step size

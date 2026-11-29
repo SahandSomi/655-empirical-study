@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import itertools
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
 
 import numpy as np
 
@@ -13,9 +12,9 @@ class FeatureMap(ABC):
     Linear agents use v_hat(s, w) = w @ x(s), so the gradient of v_hat with respect to w is
     x(s). Terminal states have no features: their value is 0 by definition.
 
-    Implementations: StateAggregation, PolynomialBasis and FourierBasis (Sutton & Barto,
-    Section 9.5). The last two scale the state to [0, 1], or take [0, 1]^k coordinates for a
-    multi-dimensional state such as a maze cell.
+    Implementations: PolynomialBasis and FourierBasis (Sutton & Barto, Section 9.5). Both scale
+    the state to [0, 1], or take [0, 1]^k coordinates for a multi-dimensional state such as a
+    maze cell.
     """
 
     def __init__(self, n_states: int) -> None:
@@ -40,23 +39,9 @@ class FeatureMap(ABC):
     def __call__(self, state: int) -> np.ndarray:
         """Return the feature vector x(state), of shape (num_features,)."""
 
-    def matrix(self, states: Iterable[int] | None = None) -> np.ndarray:
-        """Stack feature vectors as rows.
-
-        Args:
-            states (Iterable[int] | None, optional): States to include. Defaults to all states 1..n_states.
-
-        Returns:
-            np.ndarray: Array of shape (len(states), num_features); row i is x(states[i]).
-        """
-        if states is None:
-            states = range(1, self.n_states + 1)
-        return np.array([self(s) for s in states], dtype=float).reshape(-1, self.num_features)
-
-    @property
-    def label(self) -> str:
-        """Short description for plots and logs."""
-        return type(self).__name__
+    def matrix(self) -> np.ndarray:
+        """Every feature vector stacked as rows: shape (n_states, num_features), row s - 1 is x(s)."""
+        return np.array([self(s) for s in range(1, self.n_states + 1)], dtype=float).reshape(-1, self.num_features)
 
     def _check_state(self, state: int) -> None:
         if not 1 <= state <= self.n_states:
@@ -86,10 +71,8 @@ class TabulatedFeatureMap(FeatureMap):
         self._check_state(state)
         return self._table[state - 1]
 
-    def matrix(self, states: Iterable[int] | None = None) -> np.ndarray:
-        if states is None:
-            return self._table.copy()
-        return super().matrix(states)
+    def matrix(self) -> np.ndarray:
+        return self._table.copy()
 
 
 def unit_interval(n_states: int) -> np.ndarray:
@@ -120,7 +103,7 @@ def state_coordinates(n_states: int, coords: np.ndarray | None) -> np.ndarray:
 def exponents(order: int, k: int) -> np.ndarray:
     """Every integer vector c in {0, ..., order}^k, shape ((order + 1)^k, k), in lexicographic order.
 
-    These index the multi-dimensional polynomial and Fourier features (Sutton & Barto, Section 9.5).
+    These index the multi-dimensional polynomial and Fourier features.
     For k = 1 the rows are 0, 1, ..., order.
     """
     if order < 0:

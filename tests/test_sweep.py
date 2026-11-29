@@ -4,25 +4,13 @@ matplotlib.use("Agg")  # headless backend; must be set before pyplot is imported
 
 import numpy as np
 
-from experiments import compare_bases, maze_step_size_study, maze_td_vs_mc, step_size_study, sweep_gradient_mc
+from experiments import compare_bases, maze_step_size_study, maze_td_vs_mc, step_size_study
 from experiments.metrics import auc_and_final, best_step_sizes, log_grid, per_decade, split_summary
 from experiments.parallel import sweep
 from experiments.runs import WalkConfig, run_random_walk, walk_truth
 
 # Whether parallel runs equal serial runs (and other reproducibility properties) is checked in
 # tests/test_reproducibility.py. This file checks the scripts' outputs and the summaries.
-
-
-def test_sweep_script_writes_results_and_plots(tmp_path):
-    args = ["--features", "fourier", "--order", "3", "--alphas", "1e-4", "1e-3", "--seeds", "2",
-            "--episodes", "50", "--workers", "2", "--out-dir", str(tmp_path)]
-    assert sweep_gradient_mc.main(args) == 0
-    saved = np.load(tmp_path / "errors.npz")
-    assert saved["errors"].shape == (2, 2, 50)
-    np.testing.assert_array_equal(saved["alphas"], [1e-4, 1e-3])
-    np.testing.assert_array_equal(saved["seeds"], [0, 1])  # tuning seeds
-    for name in ("learning_curves.png", "step_size.png", "manifest.json"):
-        assert (tmp_path / name).stat().st_size > 0
 
 
 def test_compare_bases_script_writes_results_and_plot(tmp_path):
