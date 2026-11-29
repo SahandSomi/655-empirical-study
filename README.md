@@ -474,8 +474,9 @@ features): 30 seeds (evaluation seeds 1000–1029), 1000 episodes and 360 runs, 
 
 **Outputs** go to `results/maze_td_vs_mc/`:
 - `errors.npz`: shape (config, seed, episode), with `methods`, `bases`, `orders`, `alphas`, `seeds` and `episodes`.
-- `learning_curves.png`: one panel per order, with 4 lines each. Each method and basis keeps its
-  own colour in every panel.
+- `learning_curves.png`: every curve on one chart. Colour is the method and basis, line style the
+  order (solid 5, dashed 10, dotted 20), so up to 3 orders. The y-axis is logarithmic, because the
+  curves start together at the error of w = 0 and end about ten times apart.
 
 Final √VE, the mean over the last 100 episodes and 30 seeds (1000–1029):
 

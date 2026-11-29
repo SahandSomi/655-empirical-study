@@ -1,20 +1,3 @@
-"""Dyna Maze step-size study at one basis order: semi-gradient TD(0) and gradient MC, Fourier and polynomial.
-
-For each (method, basis) line, every normalized step size on a log-spaced grid is run with every
-seed on the process pool (``run_maze`` in ``experiments.runs``). As in
-``experiments.step_size_study``, each worker returns two numbers per run:
-
-- auc: mean sqrt(VE) over all episodes
-- final: mean sqrt(VE) over the last 10% of episodes
-
-The step size is normalized: the agent uses alpha / E_mu[x^T x] (see ``run_maze``). A tuning
-study, so it uses seeds 0..29 (the final comparison uses 1000..1029).
-
-    python -m experiments.maze_step_size_study      # settings in configs/maze_step_size_study.toml
-
-Outputs in out_dir: results.npz, manifest.json, step_size_auc.png, step_size_final.png.
-"""
-
 from __future__ import annotations
 
 import argparse

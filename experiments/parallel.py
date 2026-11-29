@@ -1,13 +1,3 @@
-"""Run many (configuration, seed) pairs on a pool of worker processes.
-
-A pool of ``workers`` processes takes (configuration, seed) tasks from the pool's queue; each task
-is one call of ``run(config, episodes, seed, v_true, mu)`` (see ``experiments.runs``). Processes,
-not threads: the runs are pure-Python CPU work, which threads can't run in parallel.
-
-Each run's result depends only on its own (config, seed), so the output is the same whatever the
-number of workers or the order in which tasks finish (tests/test_reproducibility.py checks this).
-"""
-
 from __future__ import annotations
 
 import multiprocessing as mp

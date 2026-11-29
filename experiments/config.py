@@ -1,17 +1,3 @@
-"""Experiment settings from TOML files in configs/, and the command-line options every sweep shares.
-
-Every experiment script reads its default settings from a config file. The order of precedence
-is: command-line option > config file > the script's built-in fallback.
-
-    python -m experiments.compare_bases                            # configs/compare_bases.toml
-    python -m experiments.compare_bases --config my_compare.toml   # another file
-    python -m experiments.compare_bases --seeds 5                  # override one value
-
-Seeds: a run with ``seeds = N`` and ``seed_start = S`` uses seeds S, S+1, ..., S+N-1. Step-size
-(tuning) studies use seed_start = 0; the final comparisons use seed_start = 1000, so they are
-measured on seeds that were never used to choose their step sizes.
-"""
-
 from __future__ import annotations
 
 import argparse

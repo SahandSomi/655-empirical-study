@@ -1,23 +1,11 @@
-"""Dyna Maze prediction: semi-gradient TD(0) vs gradient MC with 2D Fourier and polynomial bases.
-
-The agent follows the equiprobable random policy in the maze of Example 8.1 (gamma = 0.95). Both
-learners estimate v_pi with linear features over the cell's (column, row), scaled to [0, 1]^2.
-Every (method, basis, order, seed) run goes to the process pool (``run_maze`` in
-``experiments.runs``), and sqrt(VE) is recorded after every episode. A final comparison, so it
-uses evaluation seeds 1000..1029, disjoint from the step-size study's seeds 0..29.
-
-    python -m experiments.maze_td_vs_mc          # settings in configs/maze_td_vs_mc.toml
-
-Outputs in out_dir: errors.npz, manifest.json and learning_curves.png (one panel per order, one
-colour per method and basis).
-"""
-
 from __future__ import annotations
 
 import argparse
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
 from env.maze import GAMMA
 from experiments.config import EVALUATION_SEED_START, add_run_args, parse_args, seed_list
@@ -26,59 +14,71 @@ from experiments.parallel import sweep
 from experiments.results import Clock, save_results
 from experiments.runs import BASIS_NAMES, METHODS, MazeConfig, line_label, maze_truth, run_maze
 from plotting.curves import RVE_LABEL, mean_and_ci
-from plotting.style import COLORS, INK, INK_SECONDARY, SURFACE, format_seeds, save_figure, style_axes, style_legend
+from plotting.style import (COLORS, INK_SECONDARY, SURFACE, add_titles, format_seeds, save_figure, style_axes,
+                            style_legend)
 
 # Normalized step sizes (see run_maze) from a pilot study; configs/maze_td_vs_mc.toml repeats them.
 DEFAULT_ALPHAS = {("mc", "polynomial"): 1e-4, ("mc", "fourier"): 3e-3,
                   ("td", "polynomial"): 3e-3, ("td", "fourier"): 3e-2}
+ORDER_STYLES = ("-", "--", ":")  # one line style per order, lowest order first
 
 
 def plot_maze_comparison(errors: np.ndarray, lines: list[tuple[str, str]], orders: list[int],
                          alphas: dict[tuple[str, str], float], episodes: int, seeds: list[int]):
-    """One panel per order; in each, one line per (method, basis) with its own colour in every panel.
+    """Every curve on one chart: colour = (method, basis), line style = order.
 
-    ``errors[order, line, seed, episode]``.
+    ``errors[order, line, seed, episode]``. The y-axis is logarithmic: every curve starts at the
+    error of w = 0 and they end an order of magnitude apart, which a linear axis squashes together.
     """
-    fig, axes = plt.subplots(1, len(orders), figsize=(4.2 * len(orders) + 0.6, 4.6), sharey=True,
-                             facecolor=SURFACE, squeeze=False)
-    axes = axes[0]
+    fig, ax = plt.subplots(figsize=(8.5, 5.4), facecolor=SURFACE)
     x = np.arange(1, episodes + 1)
-    for p, (ax, order) in enumerate(zip(axes, orders)):
-        for k, (method, basis) in enumerate(lines):
+    lowest, highest = np.inf, 0.0
+    for p, style in enumerate(ORDER_STYLES[: len(orders)]):
+        for k in range(len(lines)):
             mean, half = mean_and_ci(errors[p, k])
-            ax.fill_between(x, mean - half, mean + half, color=COLORS[k], alpha=0.2, linewidth=0)
-            ax.plot(x, mean, color=COLORS[k], linewidth=2,
-                    label=f"{line_label(method, basis)} (α = {alphas[method, basis]:g})")
-        ax.set_xlim(1, episodes)
-        ax.set_ylim(bottom=0)
-        ax.set_title(f"Order {order}  ·  {(order + 1) ** 2} features", loc="left", color=INK, fontsize=10)
-        ax.set_xlabel("Episode", color=INK_SECONDARY)
-        style_axes(ax)
-    axes[0].set_ylabel(RVE_LABEL, color=INK_SECONDARY)
+            ax.fill_between(x, mean - half, mean + half, color=COLORS[k], alpha=0.15, linewidth=0)
+            ax.plot(x, mean, color=COLORS[k], linestyle=style, linewidth=1.8)
+            lowest, highest = min(lowest, np.nanmin(mean)), max(highest, np.nanmax(mean))
+    ax.set_xlim(1, episodes)
+    ax.set_yscale("log")
+    # Range set by the mean curves: on a log axis, a band reaching towards 0 would otherwise stretch it.
+    ax.set_ylim(lowest / 1.25, highest * 1.25)
+    ax.yaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.set_xlabel("Episode", color=INK_SECONDARY)
+    ax.set_ylabel(RVE_LABEL + " (log scale)", color=INK_SECONDARY)
+    style_axes(ax)
+    add_titles(ax, "Dyna Maze, random policy: semi-gradient TD(0) vs gradient MC",
+               f"γ = {GAMMA} · step size α / E_μ[xᵀx] · {episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI")
 
-    fig.text(0.01, 0.97, "Dyna Maze, random policy: semi-gradient TD(0) vs gradient MC",
-             color=INK, fontsize=12, va="top")
-    fig.text(0.01, 0.91, f"γ = {GAMMA} · step size α / E_μ[xᵀx] · {episodes:,} episodes · "
-                         f"mean of {format_seeds(seeds)} · 95% CI",
-             color=INK_SECONDARY, fontsize=9, va="top")
-    handles, labels = axes[0].get_legend_handles_labels()
-    style_legend(fig.legend(handles, labels, frameon=False, loc="lower center", ncol=min(len(lines), 4), fontsize=9))
-    fig.tight_layout(rect=(0, 0.1, 1, 0.88))
-    return fig, axes
+    # Two small legends instead of one entry per curve: colour names the line, style names the order.
+    colour_key = [Line2D([], [], color=COLORS[k], linewidth=2, label=f"{line_label(m, b)} (α = {alphas[m, b]:g})")
+                  for k, (m, b) in enumerate(lines)]
+    order_key = [Line2D([], [], color=INK_SECONDARY, linestyle=style, linewidth=1.8,
+                        label=f"Order {order} ({(order + 1) ** 2} features)")
+                 for order, style in zip(orders, ORDER_STYLES)]
+    style_legend(fig.legend(handles=colour_key, frameon=False, loc="lower left", bbox_to_anchor=(0.06, 0.0), fontsize=9))
+    style_legend(fig.legend(handles=order_key, frameon=False, loc="lower right", bbox_to_anchor=(0.98, 0.0), fontsize=9))
+    fig.tight_layout(rect=(0, 0.16, 1, 1))
+    return fig, ax
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Dyna Maze: semi-gradient TD(0) vs gradient MC with Fourier and polynomial bases.")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
-    parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20], help="basis orders, one panel each (default: %(default)s)")
+    parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20],
+                        help=f"basis orders, one line style each, up to {len(ORDER_STYLES)} (default: %(default)s)")
     for (method, basis), alpha in DEFAULT_ALPHAS.items():
         parser.add_argument(f"--alpha-{method}-{basis}", type=float, default=alpha,
                             help=f"normalized step size for {line_label(method, basis)}; the agent uses "
                                  f"alpha / E_mu[x.x] (default: %(default)s)")
     add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=1000, out_dir="results/maze_td_vs_mc")
     args = parse_args(parser, argv, "maze_td_vs_mc.toml")
+    if len(args.orders) > len(ORDER_STYLES):
+        parser.error(f"at most {len(ORDER_STYLES)} orders, so each gets its own line style")
 
-    lines = [(method, basis) for method in METHODS for basis in args.bases]
+    lines =[(method, basis) for method in METHODS for basis in args.bases]
     orders = sorted(args.orders)
     alphas = {(m, b): getattr(args, f"alpha_{m}_{b}") for m, b in lines}
     seeds = seed_list(args)

@@ -1,20 +1,3 @@
-"""Redraw the report's figures as PDFs from saved results, without rerunning any experiment.
-
-Reads the results files of four experiments and writes to --out-dir:
-
-- learning_curves.pdf        Fourier vs polynomial learning curves (results/compare_bases/errors.npz)
-- step_size_auc.pdf          random-walk step-size study (results/step_size_study/results.npz):
-- step_size_final.pdf          mean sqrt(VE) over all episodes / the last 10% against the step size
-- maze_true_value.pdf        the maze's v_pi and mu (computed directly; needs no saved results)
-- maze_learning_curves.pdf   maze: semi-gradient TD(0) vs gradient MC (results/maze_td_vs_mc/errors.npz)
-- maze_step_size_auc.pdf     maze step-size study (results/maze_step_size_study/results.npz):
-- maze_step_size_final.pdf     mean sqrt(VE) over all episodes / the last 10% against the step size
-
-A figure whose results file is missing is skipped with a message.
-
-    python -m experiments.make_figures
-"""
-
 from __future__ import annotations
 
 import argparse

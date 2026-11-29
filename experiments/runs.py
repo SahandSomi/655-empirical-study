@@ -1,17 +1,3 @@
-"""One learning run per call: the unit every experiment repeats over configurations and seeds.
-
-A run builds a fresh agent and a freshly seeded environment, trains for a number of episodes and
-records sqrt(VE) after each one. The environment's seed is the only source of randomness (the
-agents are deterministic), so a run depends only on its arguments: the same (config, seed) gives
-bit-identical results in any process, in any order, next to any other runs.
-
-- Random walk: ``WalkConfig`` + ``run_random_walk`` (gradient MC, via ``run_gradient_mc``)
-- Dyna Maze:   ``MazeConfig`` + ``run_maze`` (gradient MC or semi-gradient TD(0), 2D bases)
-
-``run_random_walk`` and ``run_maze`` share the signature ``run(config, episodes, seed, v_true, mu)``
-that ``experiments.parallel.sweep`` expects.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable

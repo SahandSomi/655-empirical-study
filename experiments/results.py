@@ -1,15 +1,3 @@
-"""Saving results with a manifest, so every output records exactly how it was made.
-
-Each experiment writes its arrays to an .npz file and, next to it, ``manifest.json`` with:
-
-- the experiment name, results file and the shape of every saved array
-- every resolved setting (config file + command-line overrides) and the seed list
-- the environment definitions in use (configs/env/*.toml)
-- the git commit and whether the working tree had uncommitted changes
-- Python, numpy and matplotlib versions, platform and CPU count
-- start and end time and the duration of the runs
-"""
-
 from __future__ import annotations
 
 import argparse

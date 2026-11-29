@@ -1,18 +1,3 @@
-"""Step-size study for every basis and order: mean sqrt(VE) against a log-spaced grid of step sizes.
-
-Every (basis, order, step size, seed) run goes to a pool of parallel processes. Each worker
-returns two numbers per run instead of the whole learning curve:
-
-- auc: mean sqrt(VE) over all episodes (area under the learning curve: rewards learning fast and well)
-- final: mean sqrt(VE) over the last 10% of episodes (where the run ended up)
-
-A tuning study, so it uses seeds 0..29 (the final comparisons use 1000..1029).
-
-    python -m experiments.step_size_study          # settings in configs/step_size_study.toml
-
-Outputs in out_dir: results.npz, manifest.json, step_size_auc.png, step_size_final.png.
-"""
-
 from __future__ import annotations
 
 import argparse
