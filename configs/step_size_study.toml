@@ -15,5 +15,5 @@ seeds = 30                 # runs per (basis, order, step size), seeds seed_star
 seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
 episodes = 5000            # episodes per run
 
-# workers = 6              # worker processes; default: CPU count - 2
+# workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/step_size_study"

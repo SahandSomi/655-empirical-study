@@ -10,5 +10,5 @@ seeds = 30                 # runs per configuration, seeds seed_start..seed_star
 seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
 episodes = 5000            # episodes per run
 
-# workers = 6              # worker processes; default: CPU count - 2
+# workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/compare_bases"

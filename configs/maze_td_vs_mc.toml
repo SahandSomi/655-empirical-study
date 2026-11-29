@@ -9,14 +9,14 @@ orders = [5, 10, 20]       # one panel per order; 2D bases have (order + 1)^2 fe
 # Normalized step sizes: the agent uses alpha / E_mu[x.x] (Sutton & Barto, Eq. 9.19), so one value
 # suits every order. Chosen from a pilot (3 seeds, 500 episodes, 2 per decade from 3e-5 to 3e-1)
 # as the best mean sqrt(VE) over all episodes, across orders.
-alpha_mc_polynomial = 1e-4
-alpha_mc_fourier = 3e-3
-alpha_td_polynomial = 3e-3
-alpha_td_fourier = 3e-2
+alpha_mc_polynomial = 1.5e-4
+alpha_mc_fourier = 1.89e-3
+alpha_td_polynomial = 4.75e-3
+alpha_td_fourier = 2.38e-2
 
 seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
 seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
 episodes = 1000            # episodes per run (about 870 steps each under the random policy)
 
-# workers = 6              # worker processes; default: CPU count - 2
+# workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/maze_td_vs_mc"

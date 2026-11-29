@@ -16,5 +16,5 @@ seeds = 30                 # runs per (method, basis, step size), seeds seed_sta
 seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
 episodes = 1000            # episodes per run
 
-# workers = 6              # worker processes; default: CPU count - 2
+# workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/maze_step_size_study"

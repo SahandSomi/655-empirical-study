@@ -26,11 +26,12 @@
 
 ifeq ($(OS),Windows_NT)
   VENV_PYTHON := .venv/Scripts/python.exe
+  SYSTEM_PYTHON ?= python
 else
   VENV_PYTHON := .venv/bin/python
+  SYSTEM_PYTHON ?= python3.11
 endif
 PYTHON ?= $(VENV_PYTHON)
-SYSTEM_PYTHON ?= python
 ARGS ?=
 
 QUICK_OUT := results/quick
