@@ -4,6 +4,7 @@ Each experiment writes its arrays to an .npz file and, next to it, ``manifest.js
 
 - the experiment name, results file and the shape of every saved array
 - every resolved setting (config file + command-line overrides) and the seed list
+- the environment definitions in use (configs/env/*.toml)
 - the git commit and whether the working tree had uncommitted changes
 - Python, numpy and matplotlib versions, platform and CPU count
 - start and end time and the duration of the runs
@@ -23,6 +24,8 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
+
+from env import maze, random_walk
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "manifest.json"
@@ -83,6 +86,7 @@ def build_manifest(experiment: str, results_file: str, arrays: dict, args: argpa
         "arrays": {name: list(np.shape(value)) for name, value in arrays.items()},
         "settings": {key: _jsonable(value) for key, value in sorted(vars(args).items())},
         "seeds": [int(s) for s in seeds],
+        "env_configs": {"maze": maze.CONFIG, "random_walk": random_walk.CONFIG},
         "git": git_state(),
         "environment": {
             "python": platform.python_version(),

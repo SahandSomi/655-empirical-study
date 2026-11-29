@@ -1,11 +1,18 @@
-"""The 1000-state random walk (Sutton & Barto, Example 9.1): sampler, exact model, v_pi and mu."""
+"""The 1000-state random walk (Sutton & Barto, Example 9.1): sampler, exact model, v_pi and mu.
+
+The default size, jump range and discount factor are set in configs/env/random_walk.toml.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 
-N_STATES = 1000
-STEP_RANGE = 100
+from configs import load_env_config
+
+CONFIG = load_env_config("random_walk")
+N_STATES = CONFIG["n_states"]
+STEP_RANGE = CONFIG["step_range"]
+GAMMA = CONFIG["gamma"]
 
 
 def _check_sizes(n_states: int, step_range: int) -> None:
@@ -13,6 +20,9 @@ def _check_sizes(n_states: int, step_range: int) -> None:
         raise ValueError(f"n_states must be >= 1, got {n_states}")
     if step_range < 1:
         raise ValueError(f"step_range must be >= 1, got {step_range}")
+
+
+_check_sizes(N_STATES, STEP_RANGE)  # a bad configs/env/random_walk.toml fails on import
 
 
 class RandomWalk:
@@ -130,14 +140,14 @@ def transition_model(n_states: int = N_STATES, step_range: int = STEP_RANGE
     return P, r, p_left, p_right
 
 
-def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: float = 1.0, tol: float = 1e-10,
+def true_values(n_states: int = N_STATES, step_range: int = STEP_RANGE, gamma: float = GAMMA, tol: float = 1e-10,
                 max_iters: int = 500_000) -> np.ndarray:
     """Compute the true state values for the random walk using iterative policy evaluation.
 
     Args:
         n_states (int, optional): Number of non-terminal states. Defaults to N_STATES.
         step_range (int, optional): Maximum step size in either direction. Defaults to STEP_RANGE.
-        gamma (float, optional): Discount factor. Defaults to 1.0.
+        gamma (float, optional): Discount factor. Defaults to GAMMA.
         tol (float, optional): Convergence tolerance. Defaults to 1e-10.
         max_iters (int, optional): Maximum number of iterations. Defaults to 500_000.
 

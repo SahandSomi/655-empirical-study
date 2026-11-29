@@ -148,6 +148,8 @@ def test_manifest_records_settings_seeds_git_and_versions(tmp_path):
     assert manifest["settings"]["episodes"] == 4 and manifest["settings"]["orders"] == [1]
     assert manifest["settings"]["config"].endswith("maze_td_vs_mc.toml")
     assert set(manifest["git"]) == {"commit", "dirty"}
+    assert manifest["env_configs"]["maze"]["gamma"] == 0.95
+    assert manifest["env_configs"]["random_walk"]["n_states"] == 1000
     assert {"python", "numpy", "matplotlib", "platform"} <= set(manifest["environment"])
     assert manifest["timing"]["seconds"] >= 0
 

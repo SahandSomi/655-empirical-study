@@ -121,7 +121,7 @@ def run_gradient_mc(
         raise ValueError(f"features cover {features.n_states} states, the walk has {n_states}")
 
     env = random_walk.RandomWalk(n_states=n_states, step_range=step_range, seed=seed)
-    agent = GradientMC(features, alpha)
+    agent = GradientMC(features, alpha, gamma=random_walk.GAMMA)
 
     X = features.matrix()
     v_true_s, mu_s = v_true[1:-1], mu[1:-1]

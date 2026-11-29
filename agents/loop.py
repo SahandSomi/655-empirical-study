@@ -9,7 +9,7 @@ def run_episode(env, agent) -> int:
 
     Args:
         env: Environment with ``reset() -> state`` and ``step() -> (state, reward, terminated)``.
-        agent: Agent with ``start``, ``step`` and ``end`` (e.g. GradientMC).
+        agent: Agent with ``start``, ``step`` and ``end``.
 
     Returns:
         int: Number of steps in the episode.

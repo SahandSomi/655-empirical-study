@@ -85,3 +85,34 @@ def test_add_run_args_and_seed_list():
     assert (args.seeds, args.seed_start, args.episodes, args.out_dir.as_posix()) == (30, 1000, 50, "results/x")
     assert seed_list(args) == list(range(1000, 1030))
     assert seed_list(parser.parse_args(["--seeds", "2", "--seed-start", "5"])) == [5, 6]
+
+
+def test_env_configs_define_the_environments():
+    from configs import ENV_CONFIG_DIR
+    from env import maze, random_walk
+
+    walk = load_config(ENV_CONFIG_DIR / "random_walk.toml")
+    assert (random_walk.N_STATES, random_walk.STEP_RANGE, random_walk.GAMMA) == (
+        walk["n_states"], walk["step_range"], walk["gamma"])
+    layout = load_config(ENV_CONFIG_DIR / "maze.toml")
+    assert (maze.ROWS, maze.COLS, maze.GAMMA) == (layout["rows"], layout["cols"], layout["gamma"])
+    assert maze.START == tuple(layout["start"]) and maze.GOAL == tuple(layout["goal"])
+    assert maze.WALLS == {tuple(wall) for wall in layout["walls"]}
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"start": [1, 2]}, "wall or off the grid"),   # start on a wall
+    ({"goal": [6, 0]}, "wall or off the grid"),    # goal off the grid
+    ({"goal": [2, 0]}, "must differ"),             # goal on the start
+])
+def test_bad_maze_config_fails_on_import(change, message):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    # A fresh interpreter, so the patched config doesn't leak into the other tests' env.maze.
+    code = ("import configs; real = configs.load_env_config; "
+            f"configs.load_env_config = lambda name: {{**real(name), **{change!r}}}; import env.maze")
+    out = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1],
+                         capture_output=True, text=True)
+    assert out.returncode != 0 and message in out.stderr

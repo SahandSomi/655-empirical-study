@@ -11,7 +11,10 @@ A second problem, the **Dyna Maze** (Example 8.1) under the equiprobable random 
 
 ```
 Makefile                      one target per experiment, plus test / quick / fast / all / repro / figures (make help)
-configs/                      experiment settings, one TOML file per script (edit these)
+configs/                      every setting, as TOML files (edit these)
+  __init__.py                 load_config(), load_env_config()
+  env/random_walk.toml        the walk: n_states, step_range, gamma (read by env/random_walk.py)
+  env/maze.toml               the maze: rows, cols, start, goal, walls, gamma (read by env/maze.py)
   gradient_mc.toml            single run (experiments.gradient_mc_random_walk)
   sweep.toml                  step-size study for one feature map (experiments.sweep_gradient_mc)
   compare_bases.toml          Fourier vs polynomial (experiments.compare_bases)
@@ -166,7 +169,8 @@ so they all see the same episodes: their curves wiggle together and the comparis
 paired, which makes it fairer.
 
 **Manifests.** Every experiment saves `manifest.json` next to its `.npz`. It records the resolved
-settings (config file plus command-line overrides), the seed list, the git commit and whether the
+settings (config file plus command-line overrides), the seed list, the environment definitions
+(`configs/env/*.toml`), the git commit and whether the
 working tree had uncommitted changes, the Python, numpy and matplotlib versions, the platform, and
 the start time and duration.
 
@@ -323,8 +327,12 @@ episodes = 5000
   whether they come from the file or the command line.
 - **Optional settings:** settings with no value (`out`, `out_dir`, `workers`) are commented out.
   Uncomment them to set them.
-- **Not configurable:** the walk itself (1000 states, jumps of up to 100) is fixed by
-  `N_STATES` and `STEP_RANGE` in `env/random_walk.py`.
+- **Environments:** `configs/env/random_walk.toml` (1000 states, jumps of up to 100, γ = 1) and
+  `configs/env/maze.toml` (grid size, start, goal, walls, γ = 0.95) define the environments. The
+  modules read them on import, so a change applies to every experiment and test; a start or goal
+  on a wall or off the grid stops the import with an error. These have no command-line options,
+  and every manifest records the values in use. The agents have no settings of their own: the step
+  size comes from the experiment config and γ from the environment config.
 
 The option tables below list each setting's default, which is the value in its config file.
 
@@ -484,7 +492,7 @@ Results for 21 step sizes from 10⁻⁵ to 10⁻³ (3,780 runs, 73 min):
 ## Dyna Maze: semi-gradient TD(0) vs gradient MC
 
 **The maze.** This is the maze from Example 8.1 (Figures 8.2–8.3): a 6×9 grid with seven walls,
-start S at (2, 0) and goal G at (0, 8).
+start S at (2, 0) and goal G at (0, 8). The layout and γ are in `configs/env/maze.toml`.
 - The agent follows the equiprobable random policy, so this is a prediction task.
 - Each step moves up, down, left or right. A move into a wall or off the grid stays put.
 - Reaching G gives +1 and ends the episode. All other rewards are 0, and γ = 0.95, as in the book.

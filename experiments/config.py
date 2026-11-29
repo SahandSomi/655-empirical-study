@@ -15,21 +15,13 @@ measured on seeds that were never used to choose their step sizes.
 from __future__ import annotations
 
 import argparse
-import tomllib
 from pathlib import Path
 
+from configs import CONFIG_DIR, load_config
 from experiments.parallel import default_workers
-
-CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
 TUNING_SEED_START = 0  # step-size studies
 EVALUATION_SEED_START = 1000  # final comparisons
-
-
-def load_config(path: Path) -> dict:
-    """Read a TOML config file into a dict."""
-    with open(path, "rb") as f:
-        return tomllib.load(f)
 
 
 def positive_int(text: str) -> int:

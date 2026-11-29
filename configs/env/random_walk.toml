@@ -1,0 +1,6 @@
+# The 1000-state random walk (Sutton & Barto, Example 9.1), read by env/random_walk.py on import.
+# Every random-walk experiment and test uses these values; each manifest.json records them.
+
+n_states = 1000            # non-terminal states 1..n_states; terminals are 0 and n_states + 1
+step_range = 100           # each step jumps uniformly to one of the step_range states on either side
+gamma = 1.0                # discount factor (undiscounted, as in the book)
