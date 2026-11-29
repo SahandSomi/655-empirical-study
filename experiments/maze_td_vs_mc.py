@@ -17,9 +17,9 @@ from plotting.curves import RVE_LABEL, mean_and_ci
 from plotting.style import (COLORS, INK_SECONDARY, SURFACE, add_titles, format_seeds, save_figure, style_axes,
                             style_legend)
 
-# Normalized step sizes (see run_maze) from a pilot study; configs/maze_td_vs_mc.toml repeats them.
-DEFAULT_ALPHAS = {("mc", "polynomial"): 1e-4, ("mc", "fourier"): 3e-3,
-                  ("td", "polynomial"): 3e-3, ("td", "fourier"): 3e-2}
+# Normalized step sizes (see run_maze), the best of the maze step-size study; configs/maze_td_vs_mc.toml repeats them.
+DEFAULT_ALPHAS = {("mc", "polynomial"): 1.5e-4, ("mc", "fourier"): 1.89e-3,
+                  ("td", "polynomial"): 4.75e-3, ("td", "fourier"): 2.38e-2}
 ORDER_STYLES = ("-", "--", ":")  # one line style per order, lowest order first
 
 

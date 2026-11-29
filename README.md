@@ -16,6 +16,7 @@ configs/                      every setting, as TOML files (edit these)
   env/random_walk.toml        the walk: n_states, step_range, gamma (read by env/random_walk.py)
   env/maze.toml               the maze: rows, cols, start, goal, walls, gamma (read by env/maze.py)
   compare_bases.toml          Fourier vs polynomial (experiments.compare_bases)
+  compare_bases_tuned.toml    the same at each basis's best step size from the step-size study
   step_size_study.toml        step sizes for every basis and order (experiments.step_size_study)
   maze_td_vs_mc.toml          maze: TD(0) vs gradient MC (experiments.maze_td_vs_mc)
   maze_step_size_study.toml   maze: step sizes at one order (experiments.maze_step_size_study)
@@ -92,6 +93,7 @@ columns follow the [seed policy](#seeds-and-reproducibility).
 | `make test` | `python -m pytest` | runs the test suite | | | ~30 s |
 | `make true-values` | `python -m env.plot_random_walk` and `python -m env.plot_maze` | true v_π of the walk and of the maze | | `results/figures/` | ~2 s |
 | `make compare-bases` | `python -m experiments.compare_bases` | Fourier vs polynomial, orders 5/10/20 (Figure 9.5) | 1000–1029 | `results/compare_bases/` | ~2.5 min |
+| `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | the same at each basis's best α from step-size-study (1.995×10⁻⁴ polynomial, 7.943×10⁻⁵ Fourier) | 1000–1029 | `results/compare_bases_tuned/` | ~2.5 min |
 | `make step-size-study` | `python -m experiments.step_size_study` | every basis and order × 31 log-spaced α from 10⁻⁶ to 10⁻³ | 0–29 | `results/step_size_study/` | ~1 h 50 min |
 | `make maze-td-vs-mc` | `python -m experiments.maze_td_vs_mc` | maze: TD(0) vs gradient MC, Fourier and polynomial, orders 5/10/20 | 1000–1029 | `results/maze_td_vs_mc/` | ~13 min |
 | `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze: TD(0) and MC × both bases at order 20 × 41 log-spaced α | 0–29 | `results/maze_step_size_study/` | ~3 h 20 min |
@@ -101,7 +103,7 @@ Groups of targets:
 | make target | runs | time |
 |---|---|---|
 | `make quick` | every experiment with tiny settings into `results/quick/` (a smoke test) | ~30 s |
-| `make fast` | test, true-values, compare-bases, maze-td-vs-mc, figures | ~17 min |
+| `make fast` | test, true-values, compare-bases, compare-bases-tuned, maze-td-vs-mc, figures | ~20 min |
 | `make all` | fast, then both step-size studies and the figures again | ~5 h 30 min |
 | `make repro` | the reproducibility and seed-independence tests (`tests/test_reproducibility.py`) | ~10 s |
 | `make clean` / `make clean-all` | delete `results/quick` / delete all of `results/` and every `__pycache__` (keeps `report/figures`) | |
@@ -116,17 +118,17 @@ make compare-bases ARGS="--orders 5 --seeds 3 --episodes 500 --out-dir results/q
 
 ## Report figures and PDF
 
-After the four experiments the report uses (compare-bases, step-size-study, maze-td-vs-mc and
-maze-step-size-study), redraw the report's figures as PDFs (a few seconds, no experiments rerun):
+After the five experiments the report uses (compare-bases, compare-bases-tuned, step-size-study,
+maze-td-vs-mc and maze-step-size-study), redraw the report's figures as PDFs (a few seconds, no experiments rerun):
 
 ```powershell
 make figures        # or: python -m experiments.make_figures
 ```
 
-This writes `learning_curves.pdf`, `step_size_auc.pdf`, `step_size_final.pdf`,
-`maze_true_value.pdf`, `maze_learning_curves.pdf`, `maze_step_size_auc.pdf` and
+This writes `random_walk_true_value.pdf`, `learning_curves.pdf`, `learning_curves_tuned.pdf`, `step_size_auc.pdf`,
+`step_size_final.pdf`, `maze_true_value.pdf`, `maze_learning_curves.pdf`, `maze_step_size_auc.pdf` and
 `maze_step_size_final.pdf` to `report/figures/`. A figure whose results file is missing is
-skipped with a message; `maze_true_value.pdf` needs no results. Then `make report` compiles
+skipped with a message; the two true-value PDFs need no results. Then `make report` compiles
 `report/report.tex` if `pdflatex` is installed (MiKTeX or TeX Live); otherwise upload the
 `report/` folder to Overleaf.
 
@@ -139,7 +141,7 @@ comparison is never measured on the seeds used to tune it:
 | purpose | experiments | seeds |
 |---|---|---|
 | tuning: choosing step sizes | `step-size-study`, `maze-step-size-study` | 0–29 |
-| evaluation: final comparisons | `compare-bases`, `maze-td-vs-mc` | 1000–1029 |
+| evaluation: final comparisons | `compare-bases`, `compare-bases-tuned`, `maze-td-vs-mc` | 1000–1029 |
 
 Each config has `seeds` (how many) and `seed_start` (the first), so a run uses seeds
 `seed_start .. seed_start + seeds − 1`. `--seed-start` changes it for one run, for example to
@@ -465,9 +467,9 @@ features): 30 seeds (evaluation seeds 1000–1029), 1000 episodes and 360 runs, 
 - **Step sizes are normalized.** Each agent uses α / E_μ[xᵀx] (the book's Eq. 9.19). A raw α
   can't suit every order, because ‖x‖² grows with (n+1)²: for Fourier, E_μ[xᵀx] is 21, 69 and
   246 at orders 5, 10 and 20.
-- **Choosing α.** One normalized α per method and basis was chosen by a pilot study: 3 seeds, 500
-  episodes, 2 per decade from 3×10⁻⁵ to 0.3. Each choice is the best mean √VE over all episodes
-  across orders: MC polynomial 10⁻⁴, MC Fourier 3×10⁻³, TD polynomial 3×10⁻³, TD Fourier 3×10⁻².
+- **Choosing α.** One normalized α per method and basis, each the best mean √VE over all episodes
+  in the maze step-size study (order 20, tuning seeds 0–29): MC polynomial 1.5×10⁻⁴, MC Fourier
+  1.89×10⁻³, TD polynomial 4.75×10⁻³, TD Fourier 2.38×10⁻².
 - **Config.** These values are in `configs/maze_td_vs_mc.toml`. Options: `--bases`, `--orders`,
   `--alpha-mc-polynomial`, `--alpha-mc-fourier`, `--alpha-td-polynomial`, `--alpha-td-fourier`,
   `--seeds`, `--seed-start`, `--episodes`, `--workers` and `--out-dir`.
@@ -588,8 +590,8 @@ The suite checks:
   values, 1D `coords` equal to the default, and bad coordinates rejected.
 - **Semi-gradient TD(0).** `step` and `end` match hand-computed updates. It learns during the
   episode (MC doesn't). With tabular features on the maze, it gets within 15% of the initial error.
-- **Report figures.** `make_figures` writes the four maze PDFs from small maze runs and skips
-  results files that are missing.
+- **Report figures.** `make_figures` writes the four maze PDFs from small maze runs and the
+  random-walk true value, and skips results files that are missing.
 - **Scripts.** Every script runs with small settings and writes its outputs: the true-value plots,
   the basis comparison, both step-size studies and the maze comparison.
 

@@ -1,0 +1,14 @@
+# Fourier vs polynomial bases at each basis's best step size, rerun on fresh seeds.
+#   python -m experiments.compare_bases --config configs/compare_bases_tuned.toml   (or: make compare-bases-tuned)
+# The step sizes are the best mean sqrt(VE) over all episodes in the random-walk step-size study
+# (configs/step_size_study.toml, tuning seeds 0-29), the same for every order: 10^-3.7 and 10^-4.1.
+# The evaluation seeds 1000-1029 avoid the optimistic bias of reusing the seeds that chose them.
+
+orders = [5, 10, 20]       # basis orders; each is run for both bases (up to 7)
+alpha_polynomial = 1.995e-4  # step size for the polynomial bases
+alpha_fourier = 7.943e-5     # step size for the Fourier bases
+seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
+seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
+episodes = 5000            # episodes per run
+
+out_dir = "results/compare_bases_tuned"

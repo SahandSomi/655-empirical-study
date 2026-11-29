@@ -12,6 +12,7 @@ from experiments.config import CONFIG_DIR, add_run_args, load_config, seed_list
 
 SCRIPTS = [
     (compare_bases, "compare_bases.toml"),
+    (compare_bases, "compare_bases_tuned.toml"),
     (step_size_study, "step_size_study.toml"),
     (maze_td_vs_mc, "maze_td_vs_mc.toml"),
     (maze_step_size_study, "maze_step_size_study.toml"),
@@ -22,7 +23,7 @@ SCRIPTS = [
 def test_shipped_configs_are_valid(script, config_file, capsys):
     assert load_config(CONFIG_DIR / config_file)  # parses and isn't empty
     with pytest.raises(SystemExit) as exit_info:
-        script.main(["--help"])  # reads the default config and checks every key is known
+        script.main(["--config", str(CONFIG_DIR / config_file), "--help"])  # checks every key is known
     assert exit_info.value.code == 0
     assert config_file in capsys.readouterr().out
 

@@ -4,11 +4,11 @@
 # These defaults are 3 orders x 4 (method, basis) lines x 30 seeds = 360 runs (about 13 minutes on 6 processes).
 
 bases = ["polynomial", "fourier"]
-orders = [5, 10, 20]       # one panel per order; 2D bases have (order + 1)^2 features: 36, 121, 441
+orders = [5, 10, 20]       # one line style per order (up to 3); 2D bases have (order + 1)^2 features: 36, 121, 441
 
 # Normalized step sizes: the agent uses alpha / E_mu[x.x] (Sutton & Barto, Eq. 9.19), so one value
-# suits every order. Chosen from a pilot (3 seeds, 500 episodes, 2 per decade from 3e-5 to 3e-1)
-# as the best mean sqrt(VE) over all episodes, across orders.
+# suits every order. Each is the best mean sqrt(VE) over all episodes in the maze step-size study
+# (order 20, tuning seeds 0-29; configs/maze_step_size_study.toml).
 alpha_mc_polynomial = 1.5e-4
 alpha_mc_fourier = 1.89e-3
 alpha_td_polynomial = 4.75e-3

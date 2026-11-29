@@ -8,12 +8,13 @@
 # Experiments (settings in configs/*.toml, outputs in results/)
 #   make true-values            random walk and maze true value plots (seconds)
 #   make compare-bases          Fourier vs polynomial, Figure 9.5, evaluation seeds 1000-1029 (about 2.5 min)
+#   make compare-bases-tuned    the same at each basis's best step size from step-size-study (about 2.5 min)
 #   make step-size-study        every basis and order x 31 step sizes, tuning seeds 0-29 (about 1 h 50 min)
 #   make maze-td-vs-mc          maze: TD(0) vs gradient MC, evaluation seeds 1000-1029 (about 13 min)
 #   make maze-step-size-study   maze: TD(0) and MC x 41 step sizes, tuning seeds 0-29 (about 3 h 20 min)
 # Groups
 #   make quick                  every experiment with tiny settings into results/quick/ (about 1 min)
-#   make fast                   test + every experiment except the two step-size studies + figures (about 17 min)
+#   make fast                   test + every experiment except the two step-size studies + figures (about 20 min)
 #   make all                    fast + both step-size studies + figures (about 5 h 30 min)
 # Report
 #   make figures                redraw report/figures/*.pdf from saved results
@@ -38,7 +39,7 @@ QUICK_OUT := results/quick
 QUICK := --seeds 2 --episodes 30 --workers 2
 
 .DEFAULT_GOAL := help
-.PHONY: help venv install test true-values compare-bases step-size-study \
+.PHONY: help venv install test true-values compare-bases compare-bases-tuned step-size-study \
         maze-td-vs-mc maze-step-size-study figures report quick fast all repro clean clean-all
 
 help:
@@ -66,6 +67,9 @@ true-values:
 compare-bases:
 	$(PYTHON) -m experiments.compare_bases $(ARGS)
 
+compare-bases-tuned:
+	$(PYTHON) -m experiments.compare_bases --config configs/compare_bases_tuned.toml $(ARGS)
+
 step-size-study:
 	$(PYTHON) -m experiments.step_size_study $(ARGS)
 
@@ -92,9 +96,9 @@ quick:
 	$(PYTHON) -m experiments.step_size_study $(QUICK) --orders 3 --alpha-min 1e-4 --alpha-max 1e-3 --alphas-per-decade 2 --out-dir $(QUICK_OUT)/step_size_study
 	$(PYTHON) -m experiments.maze_td_vs_mc $(QUICK) --orders 2 3 --out-dir $(QUICK_OUT)/maze_td_vs_mc
 	$(PYTHON) -m experiments.maze_step_size_study $(QUICK) --order 3 --alpha-min 1e-3 --alpha-max 1e-1 --alphas-per-decade 1 --out-dir $(QUICK_OUT)/maze_step_size_study
-	$(PYTHON) -m experiments.make_figures --compare-bases $(QUICK_OUT)/compare_bases/errors.npz --step-size-study $(QUICK_OUT)/step_size_study/results.npz --maze $(QUICK_OUT)/maze_td_vs_mc/errors.npz --maze-step-size $(QUICK_OUT)/maze_step_size_study/results.npz --out-dir $(QUICK_OUT)/report_figures
+	$(PYTHON) -m experiments.make_figures --compare-bases $(QUICK_OUT)/compare_bases/errors.npz --compare-bases-tuned $(QUICK_OUT)/compare_bases/errors.npz --step-size-study $(QUICK_OUT)/step_size_study/results.npz --maze $(QUICK_OUT)/maze_td_vs_mc/errors.npz --maze-step-size $(QUICK_OUT)/maze_step_size_study/results.npz --out-dir $(QUICK_OUT)/report_figures
 
-fast: test true-values compare-bases maze-td-vs-mc figures
+fast: test true-values compare-bases compare-bases-tuned maze-td-vs-mc figures
 
 all: fast step-size-study maze-step-size-study
 	$(PYTHON) -m experiments.make_figures
