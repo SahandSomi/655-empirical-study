@@ -60,8 +60,11 @@ $\w \leftarrow \w + \alpha\,[G_t - \hat v(S_t, \w)]\,\x(S_t)$ for $t = 0, \dots,
 with return $G_t$. We compared both bases at orders $n = 5$, 10 and 20 with the book's step sizes
 ($\alpha = 10^{-4}$ polynomial, $5 \times 10^{-5}$ Fourier) and zero initial weights. Each
 configuration was run 30 times for 5000 episodes, with seeds 1000--1029 used only by the environment.
-Throughout, step-size studies used seeds 0--29 and final comparisons used seeds 1000--1029, so no
-comparison was measured on the seeds used to choose its step sizes.
+To check the step sizes, a step-size study ran 31 values spaced evenly on a log scale from $10^{-6}$
+to $10^{-3}$ on seeds 0--29, scoring each run by its mean $\rve$ over all episodes (a scaled area
+under the curve; Figure~\ref{fig:step-size}), and we reran the comparison at each basis's best step
+size (Figure~\ref{fig:tuned}). Throughout, step sizes were chosen on seeds 0--29 and final
+comparisons used seeds 1000--1029, to avoid selection bias.
 After every episode we measured $\rve = \sqrt{\sum_s \mu(s)\,[v_\pi(s) - \hat v(s, \w)]^2}$, where
 $v_\pi$ is from iterative policy evaluation (tolerance $10^{-10}$; Figure~\ref{fig:rw-true}) and
 $\mu$ is the exact on-policy distribution.
@@ -73,13 +76,17 @@ confidence intervals ($\pm 1.96$ standard errors). All curves started near 0.40,
 weights. At every episode, every Fourier curve was below every polynomial curve. The Fourier curves
 dropped below 0.10 by episode 1620 and ended at 0.055--0.058, and the polynomial curves ended at
 0.110--0.121. Within a basis, the curves differed by at most 0.006 (Fourier) and 0.016 (polynomial),
-and polynomial confidence intervals overlapped almost everywhere.
+and polynomial confidence intervals overlapped almost everywhere. In the step-size study, the best
+step size was $2.0 \times 10^{-4}$ (polynomial) and $7.9 \times 10^{-5}$ (Fourier) for every order,
+the book's step sizes were within 10\% of the best, and Fourier was lower at every step size up to
+$6.3 \times 10^{-4}$. At the best step sizes, every Fourier curve was again below every polynomial
+curve at every episode (mean $\rve$ 0.102--0.104 vs.\ 0.163--0.167).
 
 \head{Result discussion} Our results reproduce the main pattern of Figure~9.5: Fourier bases
-learn faster than polynomial bases, even with half the step size. This is unlikely to come from
-what the bases can represent: a $\mu$-weighted least-squares fit of $v_\pi$ gives $\rve$ below 0.01
-for every basis and order, so learning speed is the limit. A post-hoc explanation, which Part~2
-tests, is conditioning. The condition number of $X^\top D X$, with $D = \mathrm{diag}(\mu)$,
+learn faster than polynomial bases, even with half the step size, and tuning each basis's step size
+does not close the gap. It is also unlikely to come from what the bases can represent: a $\mu$-weighted least-squares fit of $v_\pi$ gives $\rve$ below 0.01
+for every basis and order, so learning speed is the limit. A post-hoc, untested explanation is
+conditioning. The condition number of $X^\top D X$, with $D = \mathrm{diag}(\mu)$,
 is about 10 for Fourier bases but about $10^7$ for polynomial order 5, and the matrix is
 numerically singular at order 20, because powers of $\tilde s$ on $[0, 1]$ are nearly collinear.
 Gradient descent with one step size barely moves along low-eigenvalue directions. This may also
@@ -89,28 +96,7 @@ on, but no polynomial order stood out in our results. The book does not label th
 variability, and unspecified details such as state scaling could matter for such poorly conditioned
 features. We did not test this and leave the difference unresolved.
 
-% Part 2 gets its own page.
-\clearpage
-\section*{Part 2: Extension}
-
-\subsection*{Step-size sensitivity on the random walk}
-
-\head{Hypothesis} If Part~1's gap comes from conditioning rather than from the book's step sizes,
-Fourier should still reach lower error when each basis and order uses its own best step size.
-\head{Experimental setup} As in Part~1, with 31 step sizes spaced evenly on a log scale from
-$10^{-6}$ to $10^{-3}$, seeds 0--29 and 5000 episodes. Each run is scored by its mean $\rve$ over
-all episodes (a scaled area under the curve) and over the last 500 (Figure~\ref{fig:step-size}).
-We then reran Part~1 at each basis's best step size on fresh seeds 1000--1029, to avoid selection
-bias (Figure~\ref{fig:tuned}).
-\head{Result description} Over all episodes, the best step size was $2.0 \times 10^{-4}$
-(polynomial) and $7.9 \times 10^{-5}$ (Fourier) for every order, with mean $\rve$ of 0.162--0.166
-and 0.100--0.103 (Figure~\ref{fig:step-size-final} shows the last 500 episodes). Fourier was lower at every
-step size up to $6.3 \times 10^{-4}$; the book's step sizes were within 10\% of the best. On the
-fresh seeds, the mean $\rve$ was 0.163--0.167 and 0.102--0.104, and every Fourier curve was below
-every polynomial curve at every episode.
-\head{Result discussion} The hypothesis holds: tuning does not close the gap, even on fresh seeds.
-
-\subsection*{Semi-gradient TD(0) vs.\ gradient Monte Carlo on the Dyna Maze}
+\section*{Part 2: Extension: TD(0) vs.\ Gradient Monte Carlo on the Dyna Maze}
 
 \head{Hypothesis} For both bases and every order, we expect TD(0) to learn faster than gradient MC,
 because its bootstrapped target has lower variance, but to end higher, because its fixed point's
