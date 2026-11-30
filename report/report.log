@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.2.4)  29 NOV 2026 15:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.2.4)  29 NOV 2026 15:41
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -395,7 +395,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 )
 \Hy@SectionHShift=\skip57
 )
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 33
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 35
 .
 
 (/usr/share/texmf/tex/latex/lm/t1lmr.fd
@@ -409,24 +409,24 @@ File: l3backend-pdftex.def 2022-01-12 L3 backend support: PDF output (pdfTeX)
 (./report.aux)
 \openout1 = `report.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 33.
-LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 35.
+LaTeX Font Info:    ... okay on input line 35.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -462,18 +462,18 @@ LaTeX Font Info:    ... okay on input line 33.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Info: Redefining \microtypecontext on input line 33.
-Package microtype Info: Applying patch `item' on input line 33.
-Package microtype Info: Applying patch `toc' on input line 33.
-Package microtype Info: Applying patch `eqnum' on input line 33.
-Package microtype Info: Applying patch `footnote' on input line 33.
+LaTeX Info: Redefining \microtypecontext on input line 35.
+Package microtype Info: Applying patch `item' on input line 35.
+Package microtype Info: Applying patch `toc' on input line 35.
+Package microtype Info: Applying patch `eqnum' on input line 35.
+Package microtype Info: Applying patch `footnote' on input line 35.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 33.
+LaTeX Info: Redefining \showhyphens on input line 35.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -506,7 +506,7 @@ e
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: hyperref package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring OFF on input line 33.
+Package hyperref Info: Link coloring OFF on input line 35.
 
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/nameref.sty
 Package: nameref 2021-04-02 v2.47 Cross-referencing by name of section
@@ -519,44 +519,44 @@ Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 )
 \c@section@level=\count299
 )
-LaTeX Info: Redefining \ref on input line 33.
-LaTeX Info: Redefining \pageref on input line 33.
-LaTeX Info: Redefining \nameref on input line 33.
+LaTeX Info: Redefining \ref on input line 35.
+LaTeX Info: Redefining \pageref on input line 35.
+LaTeX Info: Redefining \nameref on input line 35.
 
 (./report.out) (./report.out)
 \@outlinefile=\write3
 \openout3 = `report.out'.
 
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 5
-1.
+3.
  (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 5
-1.
+3.
 
 (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-51.
+53.
 
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-51.
+53.
 
 (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 51.
+(Font)              <10.95> on input line 53.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 51.
+(Font)              <8> on input line 53.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 51.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 51.
+(Font)              <6> on input line 53.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 53.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -565,7 +565,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 51.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 53.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -577,88 +577,101 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] [2
 
-] [3] [4]
-<figures//learning_curves.pdf, id=65, 528.48314pt x 339.10956pt>
+]
+<figures//random_walk_true_value.pdf, id=51, 533.89606pt x 318.6304pt>
+File: figures//random_walk_true_value.pdf Graphic file (type pdf)
+<use figures//random_walk_true_value.pdf>
+Package pdftex.def Info: figures//random_walk_true_value.pdf  used on input lin
+e 164.
+(pdftex.def)             Requested size: 281.85587pt x 168.21693pt.
+<figures//learning_curves.pdf, id=52, 528.48314pt x 339.10956pt>
 File: figures//learning_curves.pdf Graphic file (type pdf)
 <use figures//learning_curves.pdf>
-Package pdftex.def Info: figures//learning_curves.pdf  used on input line 236.
-(pdftex.def)             Requested size: 422.77664pt x 271.28801pt.
-<figures//step_size_auc.pdf, id=70, 535.55319pt x 335.5711pt>
+Package pdftex.def Info: figures//learning_curves.pdf  used on input line 173.
+(pdftex.def)             Requested size: 338.22418pt x 217.02937pt.
+<figures//step_size_auc.pdf, id=57, 535.55319pt x 335.5711pt>
 File: figures//step_size_auc.pdf Graphic file (type pdf)
 <use figures//step_size_auc.pdf>
-Package pdftex.def Info: figures//step_size_auc.pdf  used on input line 250.
+Package pdftex.def Info: figures//step_size_auc.pdf  used on input line 187.
 (pdftex.def)             Requested size: 385.20255pt x 241.37035pt.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 251.
+(Font)              <10> on input line 188.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 251.
+(Font)              <7> on input line 188.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 251.
-<figures//step_size_final.pdf, id=71, 535.55319pt x 335.5711pt>
+(Font)              <5> on input line 188.
+<figures//step_size_final.pdf, id=58, 535.55319pt x 335.5711pt>
 File: figures//step_size_final.pdf Graphic file (type pdf)
 <use figures//step_size_final.pdf>
-Package pdftex.def Info: figures//step_size_final.pdf  used on input line 258.
+Package pdftex.def Info: figures//step_size_final.pdf  used on input line 195.
 (pdftex.def)             Requested size: 385.20255pt x 241.37035pt.
-<figures//maze_true_value.pdf, id=72, 782.27254pt x 311.59212pt>
+<figures//learning_curves_tuned.pdf, id=59, 561.14882pt x 339.10956pt>
+File: figures//learning_curves_tuned.pdf Graphic file (type pdf)
+<use figures//learning_curves_tuned.pdf>
+Package pdftex.def Info: figures//learning_curves_tuned.pdf  used on input line
+ 210.
+(pdftex.def)             Requested size: 422.77664pt x 255.49577pt.
+<figures//maze_true_value.pdf, id=64, 782.27254pt x 311.59212pt>
 File: figures//maze_true_value.pdf Graphic file (type pdf)
 <use figures//maze_true_value.pdf>
-Package pdftex.def Info: figures//maze_true_value.pdf  used on input line 273.
+Package pdftex.def Info: figures//maze_true_value.pdf  used on input line 222.
 (pdftex.def)             Requested size: 469.75502pt x 187.1136pt.
-<figures//maze_learning_curves.pdf, id=77, 607.55559pt x 389.11876pt>
+<figures//maze_learning_curves.pdf, id=69, 607.55559pt x 389.11876pt>
 File: figures//maze_learning_curves.pdf Graphic file (type pdf)
 <use figures//maze_learning_curves.pdf>
 Package pdftex.def Info: figures//maze_learning_curves.pdf  used on input line 
-281.
+230.
 (pdftex.def)             Requested size: 469.75502pt x 300.86923pt.
 
 
-LaTeX Warning: Float too large for page by 10.4479pt on input line 290.
+LaTeX Warning: Float too large for page by 10.4479pt on input line 239.
 
-<figures//maze_step_size_auc.pdf, id=78, 562.4388pt x 348.73375pt>
+<figures//maze_step_size_auc.pdf, id=70, 562.4388pt x 348.73375pt>
 File: figures//maze_step_size_auc.pdf Graphic file (type pdf)
 <use figures//maze_step_size_auc.pdf>
-Package pdftex.def Info: figures//maze_step_size_auc.pdf  used on input line 29
-6.
+Package pdftex.def Info: figures//maze_step_size_auc.pdf  used on input line 24
+5.
 (pdftex.def)             Requested size: 385.20255pt x 238.84924pt.
-<figures//maze_step_size_final.pdf, id=79, 562.4388pt x 348.73375pt>
+<figures//maze_step_size_final.pdf, id=71, 562.4388pt x 348.73375pt>
 File: figures//maze_step_size_final.pdf Graphic file (type pdf)
 <use figures//maze_step_size_final.pdf>
 Package pdftex.def Info: figures//maze_step_size_final.pdf  used on input line 
-304.
+253.
 (pdftex.def)             Requested size: 385.20255pt x 238.84924pt.
-[5
+[3
 
- <./figures//learning_curves.pdf>] [6 <./figures//step_size_auc.pdf> <./figures
-//step_size_final.pdf>] [7 <./figures//maze_true_value.pdf> <./figures//maze_le
-arning_curves.pdf>] [8 <./figures//maze_step_size_auc.pdf> <./figures//maze_ste
-p_size_final.pdf>] (./report.aux)
+ <./figures//random_walk_true_value.pdf> <./figures//learning_curves.pdf>]
+[4 <./figures//step_size_auc.pdf> <./figures//step_size_final.pdf>] [5 <./figur
+es//learning_curves_tuned.pdf>] [6 <./figures//maze_true_value.pdf> <./figures/
+/maze_learning_curves.pdf>] [7 <./figures//maze_step_size_auc.pdf> <./figures//
+maze_step_size_final.pdf>] (./report.aux)
 Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 14877 strings out of 480247
- 236699 string characters out of 5896152
- 573006 words of memory out of 5000000
- 32403 multiletter control sequences out of 15000+600000
- 539827 words of font info for 170 fonts, out of 8000000 for 9000
+ 14860 strings out of 480247
+ 237015 string characters out of 5896152
+ 574706 words of memory out of 5000000
+ 32419 multiletter control sequences out of 15000+600000
+ 538295 words of font info for 152 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  60i,10n,63p,1003b,577s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texmf/fonts/enc/dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dv
-ips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share
-/texmf/fonts/enc/dvips/lm/lm-mathex.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm
+ips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}{/usr/s
+hare/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm
 -mathsy.enc}</usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texm
-f/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx
-8.pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/font
-s/type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi6.pfb>
-</usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1
-/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/sha
-re/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/type1/public/
-lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/tex
-live/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on report.pdf (8 pages, 1415034 bytes).
+f/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmex
+10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf/fon
+ts/type1/public/lm/lmmi6.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb>
+</usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1
+/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/sh
+are/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public
+/lm/lmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbol
+s/msbm10.pfb>
+Output written on report.pdf (7 pages, 2175650 bytes).
 PDF statistics:
- 773 PDF objects out of 1000 (max. 8388607)
- 271 compressed objects within 3 object streams
- 14 named destinations out of 1000 (max. 500000)
- 36900 words of extra memory for PDF output out of 42996 (max. 10000000)
+ 903 PDF objects out of 1000 (max. 8388607)
+ 301 compressed objects within 4 object streams
+ 15 named destinations out of 1000 (max. 500000)
+ 36910 words of extra memory for PDF output out of 42996 (max. 10000000)
 
