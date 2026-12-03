@@ -11,7 +11,6 @@ from experiments.metrics import rms_value_error
 from features import FeatureMap, make_features
 
 BASIS_NAMES = {"polynomial": "Polynomial", "fourier": "Fourier"}
-METHODS = {"mc": ("Gradient MC", GradientMC), "td": ("Semi-gradient TD(0)", SemiGradientTD0)}
 
 
 def walk_truth() -> tuple[np.ndarray, np.ndarray]:
@@ -26,10 +25,6 @@ def maze_truth() -> tuple[np.ndarray, np.ndarray]:
 
 def basis_label(basis: str, order: int) -> str:
     return f"{BASIS_NAMES[basis]}, order {order}"
-
-
-def line_label(method: str, basis: str) -> str:
-    return f"{METHODS[method][0]}, {BASIS_NAMES[basis]}"
 
 
 # Feature maps this process has built, by key. Building a high-order basis costs more than a short
@@ -107,14 +102,13 @@ def run_random_walk(config: WalkConfig, episodes: int, seed: int, v_true: np.nda
     return run_gradient_mc(features, config.alpha, episodes, seed, v_true, mu)
 
 
-# --- Dyna Maze: gradient MC and semi-gradient TD(0) ------------------------------------
+# --- Dyna Maze: semi-gradient TD(0) ------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class MazeConfig:
-    """One maze setup: a method ("mc" or "td"), a basis and order, and a normalized step size."""
+    """One maze setup for semi-gradient TD(0): a basis and order, and a normalized step size."""
 
-    method: str
     basis: str
     order: int
     alpha: float
@@ -127,12 +121,13 @@ def feature_norm(features: FeatureMap, mu: np.ndarray) -> float:
 
 
 def run_maze(config: MazeConfig, episodes: int, seed: int, v_true: np.ndarray, mu: np.ndarray) -> np.ndarray:
-    """Train a fresh agent for ``episodes`` episodes on a freshly seeded maze; return sqrt(VE) per episode.
+    """Train a fresh semi-gradient TD(0) agent for ``episodes`` episodes on a freshly seeded maze;
+    return sqrt(VE) per episode.
 
     ``config.alpha`` is a normalized step size: the agent uses alpha / E_mu[x^T x] (Sutton & Barto,
     Eq. 9.19). A 2D basis of order n has (n + 1)^2 features, so ||x||^2 grows quickly with the
     order (Fourier: about 21, 69 and 246 for orders 5, 10 and 20); normalizing lets one alpha per
-    method and basis suit every order.
+    basis suit every order.
 
     ``v_true`` and ``mu`` are indexed by state number (length N_STATES + 1, goal at index 0).
     """
@@ -140,7 +135,7 @@ def run_maze(config: MazeConfig, episodes: int, seed: int, v_true: np.ndarray, m
         ("maze", config.basis, config.order),
         lambda: make_features(config.basis, maze.N_STATES, order=config.order, coords=maze.coordinates()),
     )
-    agent = METHODS[config.method][1](features, config.alpha / feature_norm(features, mu), gamma=maze.GAMMA)
+    agent = SemiGradientTD0(features, config.alpha / feature_norm(features, mu), gamma=maze.GAMMA)
     env = maze.Maze(seed=seed)
     X, v_true_s, mu_s = features.matrix(), v_true[1:], mu[1:]
     errors = np.empty(episodes)

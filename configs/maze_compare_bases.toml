@@ -1,7 +1,7 @@
-# Dyna Maze (Example 8.1), random policy, gamma = 0.95: semi-gradient TD(0) vs gradient MC.
-#   python -m experiments.maze_td_vs_mc
+# Dyna Maze (Example 8.1), random policy, gamma = 0.95: semi-gradient TD(0), Fourier vs polynomial bases.
+#   python -m experiments.maze_compare_bases
 # Command-line options override these values, e.g. --orders 5 --seeds 10.
-# These defaults are 3 orders x 4 (method, basis) lines x 30 seeds = 360 runs (about 13 minutes on 6 processes).
+# These defaults are 3 orders x 2 bases x 30 seeds = 180 runs (about 6 minutes on 6 processes).
 
 bases = ["polynomial", "fourier"]
 orders = [5, 10, 20]       # one line style per order (up to 3); 2D bases have (order + 1)^2 features: 36, 121, 441
@@ -9,14 +9,12 @@ orders = [5, 10, 20]       # one line style per order (up to 3); 2D bases have (
 # Normalized step sizes: the agent uses alpha / E_mu[x.x] (Sutton & Barto, Eq. 9.19), so one value
 # suits every order. Each is the best mean sqrt(VE) over all episodes in the maze step-size study
 # (order 20, tuning seeds 0-29; configs/maze_step_size_study.toml).
-alpha_mc_polynomial = 1.5e-4
-alpha_mc_fourier = 1.89e-3
-alpha_td_polynomial = 4.75e-3
-alpha_td_fourier = 2.38e-2
+alpha_polynomial = 4.75e-3
+alpha_fourier = 2.38e-2
 
 seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
 seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
 episodes = 1000            # episodes per run (about 870 steps each under the random policy)
 
 # workers = 32              # worker processes; default: CPU count - 2
-out_dir = "results/maze_td_vs_mc"
+out_dir = "results/maze_compare_bases"

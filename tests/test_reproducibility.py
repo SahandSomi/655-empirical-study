@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from env.random_walk import state_distribution, true_values
-from experiments import compare_bases, maze_td_vs_mc
+from experiments import compare_bases, maze_compare_bases
 from experiments.config import CONFIG_DIR, EVALUATION_SEED_START, TUNING_SEED_START, load_config
 from experiments.parallel import sweep
 from experiments.results import MANIFEST
@@ -47,9 +47,9 @@ def test_different_seeds_give_different_walk_runs(small_walk):
 
 def test_maze_run_is_reproducible_and_seeds_differ():
     v_true, mu = maze_truth()
-    config = MazeConfig("td", "fourier", 2, 3e-2)
+    config = MazeConfig("fourier", 2, 3e-2)
     a = run_maze(config, 5, 7, v_true, mu)
-    run_maze(MazeConfig("mc", "polynomial", 2, 1e-4), 5, 7, v_true, mu)
+    run_maze(MazeConfig("polynomial", 2, 1e-2), 5, 7, v_true, mu)
     np.testing.assert_array_equal(a, run_maze(config, 5, 7, v_true, mu))
     assert not np.array_equal(a, run_maze(config, 5, 8, v_true, mu))
 
@@ -84,7 +84,7 @@ def test_run_does_not_depend_on_the_rest_of_the_sweep():
 
 
 def test_parallel_maze_sweep_equals_serial_runs():
-    configs = [MazeConfig("td", "fourier", 2, 3e-2), MazeConfig("mc", "polynomial", 2, 1e-4)]
+    configs = [MazeConfig("fourier", 2, 3e-2), MazeConfig("polynomial", 2, 1e-2)]
     v_true, mu = maze_truth()
     errors = sweep(configs, [0, 1], 5, 2, run_maze, v_true, mu)
     assert errors.shape == (2, 2, 5)
@@ -96,7 +96,7 @@ def test_parallel_maze_sweep_equals_serial_runs():
 # --- seed policy ---------------------------------------------------------------------
 
 TUNING_CONFIGS = ["step_size_study.toml", "maze_step_size_study.toml"]
-EVALUATION_CONFIGS = ["compare_bases.toml", "compare_bases_tuned.toml", "maze_td_vs_mc.toml"]
+EVALUATION_CONFIGS = ["compare_bases.toml", "compare_bases_tuned.toml", "maze_compare_bases.toml"]
 
 
 def seed_range(config_file):
@@ -125,17 +125,17 @@ def test_seed_start_shifts_the_seeds_and_is_saved(tmp_path):
 
 def run_maze_script(out_dir, workers):
     args = ["--orders", "1", "--seeds", "2", "--episodes", "4", "--workers", str(workers), "--out-dir", str(out_dir)]
-    assert maze_td_vs_mc.main(args) == 0
+    assert maze_compare_bases.main(args) == 0
 
 
 def test_manifest_records_settings_seeds_git_and_versions(tmp_path):
     run_maze_script(tmp_path, workers=2)
     manifest = json.loads((tmp_path / MANIFEST).read_text(encoding="utf-8"))
-    assert manifest["experiment"] == "maze_td_vs_mc" and manifest["results_file"] == "errors.npz"
-    assert manifest["arrays"]["errors"] == [4, 2, 4]  # 4 (method, basis) lines x 2 seeds x 4 episodes
+    assert manifest["experiment"] == "maze_compare_bases" and manifest["results_file"] == "errors.npz"
+    assert manifest["arrays"]["errors"] == [2, 2, 4]  # 2 bases x 2 seeds x 4 episodes
     assert manifest["seeds"] == [1000, 1001]
     assert manifest["settings"]["episodes"] == 4 and manifest["settings"]["orders"] == [1]
-    assert manifest["settings"]["config"].endswith("maze_td_vs_mc.toml")
+    assert manifest["settings"]["config"].endswith("maze_compare_bases.toml")
     assert set(manifest["git"]) == {"commit", "dirty"}
     assert manifest["env_configs"]["maze"]["gamma"] == 0.95
     assert manifest["env_configs"]["random_walk"]["n_states"] == 1000

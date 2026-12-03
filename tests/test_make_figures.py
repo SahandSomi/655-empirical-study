@@ -2,12 +2,12 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless backend; must be set before pyplot is imported
 
-from experiments import make_figures, maze_step_size_study, maze_td_vs_mc
+from experiments import make_figures, maze_step_size_study, maze_compare_bases
 
 
 def test_make_figures_draws_pdfs_and_skips_missing_results(tmp_path, capsys):
     curves = tmp_path / "maze"
-    assert maze_td_vs_mc.main(["--orders", "1", "--seeds", "2", "--episodes", "3", "--workers", "2",
+    assert maze_compare_bases.main(["--orders", "1", "--seeds", "2", "--episodes", "3", "--workers", "2",
                                "--out-dir", str(curves)]) == 0
     step = tmp_path / "maze_step"
     assert maze_step_size_study.main(["--order", "1", "--alpha-min", "1e-3", "--alpha-max", "1e-2",

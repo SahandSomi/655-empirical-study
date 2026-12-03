@@ -4,7 +4,7 @@ matplotlib.use("Agg")  # headless backend; must be set before pyplot is imported
 
 import numpy as np
 
-from experiments import compare_bases, maze_step_size_study, maze_td_vs_mc, step_size_study
+from experiments import compare_bases, maze_step_size_study, maze_compare_bases, step_size_study
 from experiments.metrics import auc_and_final, best_step_sizes, log_grid, per_decade, split_summary
 from experiments.parallel import sweep
 from experiments.runs import WalkConfig, run_random_walk, walk_truth
@@ -70,16 +70,16 @@ def test_step_size_study_script_writes_results_and_plots(tmp_path):
         assert (tmp_path / name).stat().st_size > 0
 
 
-# --- maze: TD(0) vs gradient MC ---------------------------------------------------
+# --- maze: semi-gradient TD(0), Fourier vs polynomial -------------------------------
 
 
 def test_maze_script_writes_results_and_plot(tmp_path):
     args = ["--orders", "1", "2", "--seeds", "2", "--episodes", "5", "--workers", "2", "--out-dir", str(tmp_path)]
-    assert maze_td_vs_mc.main(args) == 0
+    assert maze_compare_bases.main(args) == 0
     saved = np.load(tmp_path / "errors.npz")
-    assert saved["errors"].shape == (8, 2, 5)  # 2 orders x (2 methods x 2 bases)
-    assert list(saved["methods"][:4]) == ["mc", "mc", "td", "td"]
-    assert list(saved["orders"]) == [1, 1, 1, 1, 2, 2, 2, 2]
+    assert saved["errors"].shape == (4, 2, 5)  # 2 orders x 2 bases
+    assert list(saved["bases"]) == ["polynomial", "fourier", "polynomial", "fourier"]
+    assert list(saved["orders"]) == [1, 1, 2, 2]
     np.testing.assert_array_equal(saved["seeds"], [1000, 1001])  # evaluation seeds
     assert (tmp_path / "learning_curves.png").stat().st_size > 0
 
@@ -89,8 +89,8 @@ def test_maze_step_size_study_writes_results_and_plots(tmp_path):
             "--seeds", "2", "--episodes", "5", "--workers", "2", "--out-dir", str(tmp_path)]
     assert maze_step_size_study.main(args) == 0
     saved = np.load(tmp_path / "results.npz")
-    assert saved["auc"].shape == saved["final"].shape == (4, 3, 2)  # (method, basis) lines x alphas x seeds
-    assert list(saved["methods"]) == ["mc", "mc", "td", "td"] and int(saved["order"]) == 2
+    assert saved["auc"].shape == saved["final"].shape == (2, 3, 2)  # bases x alphas x seeds
+    assert list(saved["bases"]) == ["polynomial", "fourier"] and int(saved["order"]) == 2
     np.testing.assert_array_equal(saved["seeds"], [0, 1])  # tuning seeds
     for name in ("step_size_auc.png", "step_size_final.png"):
         assert (tmp_path / name).stat().st_size > 0

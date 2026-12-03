@@ -6,8 +6,8 @@ An empirical study in reinforcement learning on the **1000-state random walk** f
 polynomial and Fourier bases (Figure 9.5). Repeated runs over
 seeds, step sizes and feature maps run in parallel processes.
 
-A second problem, the **Dyna Maze** (Example 8.1) under the equiprobable random policy, compares
-**semi-gradient TD(0)** with gradient MC using 2D Fourier and polynomial bases.
+A second problem, the **Dyna Maze** (Example 8.1) under the equiprobable random policy, repeats
+the Fourier vs polynomial comparison with **semi-gradient TD(0)** and 2D bases.
 
 ```
 Makefile                      one target per experiment, plus test / quick / fast / all / repro / figures (make help)
@@ -18,7 +18,7 @@ configs/                      every setting, as TOML files (edit these)
   compare_bases.toml          Fourier vs polynomial (experiments.compare_bases)
   compare_bases_tuned.toml    the same at each basis's best step size from the step-size study
   step_size_study.toml        step sizes for every basis and order (experiments.step_size_study)
-  maze_td_vs_mc.toml          maze: TD(0) vs gradient MC (experiments.maze_td_vs_mc)
+  maze_compare_bases.toml     maze: TD(0), Fourier vs polynomial (experiments.maze_compare_bases)
   maze_step_size_study.toml   maze: step sizes at one order (experiments.maze_step_size_study)
 env/
   random_walk.py              RandomWalk, transition_model(), true_values(), state_distribution()
@@ -46,8 +46,8 @@ experiments/
   results.py                  saves each .npz with a manifest.json (settings, seeds, git commit, versions, timing)
   compare_bases.py            Fourier vs polynomial bases (Figure 9.5)
   step_size_study.py          every basis and order over a log-spaced grid of step sizes
-  maze_td_vs_mc.py            maze: semi-gradient TD(0) vs gradient MC, 2D bases
-  maze_step_size_study.py     maze: TD(0) and MC over a log-spaced grid of step sizes, one order
+  maze_compare_bases.py       maze: semi-gradient TD(0), Fourier vs polynomial 2D bases
+  maze_step_size_study.py     maze: TD(0) with both bases over a log-spaced grid of step sizes, one order
   make_figures.py             redraws the report's figures as PDFs from saved results
 report/
   report.tex                  the write-up (LaTeX)
@@ -95,16 +95,16 @@ columns follow the [seed policy](#seeds-and-reproducibility).
 | `make compare-bases` | `python -m experiments.compare_bases` | Fourier vs polynomial, orders 5/10/20 (Figure 9.5) | 1000–1029 | `results/compare_bases/` | ~2.5 min |
 | `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | the same at each basis's best α from step-size-study (1.995×10⁻⁴ polynomial, 7.943×10⁻⁵ Fourier) | 1000–1029 | `results/compare_bases_tuned/` | ~2.5 min |
 | `make step-size-study` | `python -m experiments.step_size_study` | every basis and order × 31 log-spaced α from 10⁻⁶ to 10⁻³ | 0–29 | `results/step_size_study/` | ~1 h 50 min |
-| `make maze-td-vs-mc` | `python -m experiments.maze_td_vs_mc` | maze: TD(0) vs gradient MC, Fourier and polynomial, orders 5/10/20 | 1000–1029 | `results/maze_td_vs_mc/` | ~13 min |
-| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze: TD(0) and MC × both bases at order 20 × 41 log-spaced α | 0–29 | `results/maze_step_size_study/` | ~3 h 20 min |
+| `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze: semi-gradient TD(0), Fourier vs polynomial, orders 5/10/20 | 1000–1029 | `results/maze_compare_bases/` | ~6 min |
+| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze: TD(0) × both bases at order 20 × 41 log-spaced α | 0–29 | `results/maze_step_size_study/` | ~1 h 40 min |
 
 Groups of targets:
 
 | make target | runs | time |
 |---|---|---|
 | `make quick` | every experiment with tiny settings into `results/quick/` (a smoke test) | ~30 s |
-| `make fast` | test, true-values, compare-bases, compare-bases-tuned, maze-td-vs-mc, figures | ~20 min |
-| `make all` | fast, then both step-size studies and the figures again | ~5 h 30 min |
+| `make fast` | test, true-values, compare-bases, compare-bases-tuned, maze-compare-bases, figures | ~15 min |
+| `make all` | fast, then both step-size studies and the figures again | ~3 h 45 min |
 | `make repro` | the reproducibility and seed-independence tests (`tests/test_reproducibility.py`) | ~10 s |
 | `make clean` / `make clean-all` | delete `results/quick` / delete all of `results/` and every `__pycache__` (keeps `report/figures`) | |
 
@@ -119,7 +119,7 @@ make compare-bases ARGS="--orders 5 --seeds 3 --episodes 500 --out-dir results/q
 ## Report figures and PDF
 
 After the five experiments the report uses (compare-bases, compare-bases-tuned, step-size-study,
-maze-td-vs-mc and maze-step-size-study), redraw the report's figures as PDFs (a few seconds, no experiments rerun):
+maze-compare-bases and maze-step-size-study), redraw the report's figures as PDFs (a few seconds, no experiments rerun):
 
 ```powershell
 make figures        # or: python -m experiments.make_figures
@@ -141,7 +141,7 @@ comparison is never measured on the seeds used to tune it:
 | purpose | experiments | seeds |
 |---|---|---|
 | tuning: choosing step sizes | `step-size-study`, `maze-step-size-study` | 0–29 |
-| evaluation: final comparisons | `compare-bases`, `compare-bases-tuned`, `maze-td-vs-mc` | 1000–1029 |
+| evaluation: final comparisons | `compare-bases`, `compare-bases-tuned`, `maze-compare-bases` | 1000–1029 |
 
 Each config has `seeds` (how many) and `seed_start` (the first), so a run uses seeds
 `seed_start .. seed_start + seeds − 1`. `--seed-start` changes it for one run, for example to
@@ -348,7 +348,7 @@ every (configuration, seed) pair as a separate task on a `multiprocessing.Pool` 
 processes (default CPU count − 2), then collects the results into `errors[config, seed, episode]`.
 `run` is one run, `run(config, episodes, seed, v_true, mu) -> errors`: `run_random_walk` takes a
 `WalkConfig(features, params, alpha)`, for example `WalkConfig("fourier", {"order": 5}, 5e-5)`, so
-one sweep can mix feature maps and step sizes, and `run_maze` takes a `MazeConfig` (both in
+one sweep can mix feature maps and step sizes, and `run_maze` takes a `MazeConfig(basis, order, alpha)` (both in
 `experiments/runs.py`). Passing `summarize=auc_and_final` keeps two numbers per run instead of
 the whole curve. It uses processes rather than threads, because
 threads can't run pure-Python code in parallel. Parallel results are identical to running the
@@ -419,7 +419,7 @@ Results for 21 step sizes from 10⁻⁵ to 10⁻³ (3,780 runs, 73 min):
 - Order hardly matters, as in the basis comparison.
 - The best α for the final error is smaller than the best α for auc. A small step learns more slowly but settles with less noise.
 
-## Dyna Maze: semi-gradient TD(0) vs gradient MC
+## Dyna Maze: semi-gradient TD(0), Fourier vs polynomial
 
 **The maze.** This is the maze from Example 8.1 (Figures 8.2–8.3): a 6×9 grid with seven walls,
 start S at (2, 0) and goal G at (0, 8). The layout and γ are in `configs/env/maze.toml`.
@@ -456,49 +456,48 @@ v, mu = true_values(), state_distribution()   # length 47; index 0 is the goal
 **Semi-gradient TD(0)** (`agents/semi_gradient_td.py`) has the same `start` / `step` / `end`
 interface as `GradientMC`. After every transition it updates
 w ← w + α (R + γ v̂(S′) − v̂(S)) x(S), with v̂(G) = 0. Both agents share `LinearAgent`
-(`agents/base.py`).
+(`agents/base.py`). Every maze experiment uses TD(0); gradient MC is used only on the random walk.
 
 ```powershell
-python -m experiments.maze_td_vs_mc
+python -m experiments.maze_compare_bases
 ```
 
-**Settings.** The script runs both methods with both bases at orders 5, 10 and 20 (36, 121 and 441
-features): 30 seeds (evaluation seeds 1000–1029), 1000 episodes and 360 runs, about 13 minutes on 6 processes.
+**Settings.** The script runs TD(0) with both bases at orders 5, 10 and 20 (36, 121 and 441
+features): 30 seeds (evaluation seeds 1000–1029), 1000 episodes and 180 runs, about 6 minutes on 6 processes.
 - **Step sizes are normalized.** Each agent uses α / E_μ[xᵀx] (the book's Eq. 9.19). A raw α
   can't suit every order, because ‖x‖² grows with (n+1)²: for Fourier, E_μ[xᵀx] is 21, 69 and
   246 at orders 5, 10 and 20.
-- **Choosing α.** One normalized α per method and basis, each the best mean √VE over all episodes
-  in the maze step-size study (order 20, tuning seeds 0–29): MC polynomial 1.5×10⁻⁴, MC Fourier
-  1.89×10⁻³, TD polynomial 4.75×10⁻³, TD Fourier 2.38×10⁻².
-- **Config.** These values are in `configs/maze_td_vs_mc.toml`. Options: `--bases`, `--orders`,
-  `--alpha-mc-polynomial`, `--alpha-mc-fourier`, `--alpha-td-polynomial`, `--alpha-td-fourier`,
-  `--seeds`, `--seed-start`, `--episodes`, `--workers` and `--out-dir`.
+- **Choosing α.** One normalized α per basis, each the best mean √VE over all episodes in the maze
+  step-size study (order 20, tuning seeds 0–29): polynomial 4.75×10⁻³, Fourier 2.38×10⁻².
+- **Config.** These values are in `configs/maze_compare_bases.toml`. Options: `--bases`, `--orders`,
+  `--alpha-polynomial`, `--alpha-fourier`, `--seeds`, `--seed-start`, `--episodes`, `--workers` and `--out-dir`.
 
-**Outputs** go to `results/maze_td_vs_mc/`:
-- `errors.npz`: shape (config, seed, episode), with `methods`, `bases`, `orders`, `alphas`, `seeds` and `episodes`.
-- `learning_curves.png`: every curve on one chart. Colour is the method and basis, line style the
-  order (solid 5, dashed 10, dotted 20), so up to 3 orders. The y-axis is logarithmic, because the
+**Outputs** go to `results/maze_compare_bases/`:
+- `errors.npz`: shape (config, seed, episode), configs ordered (order, basis), with `bases`, `orders`, `alphas`, `seeds` and `episodes`.
+- `learning_curves.png`: every curve on one chart. Colour is the basis, line style the order
+  (solid 5, dashed 10, dotted 20), so up to 3 orders. The y-axis is logarithmic, because the
   curves start together at the error of w = 0 and end about ten times apart.
 
-Final √VE, the mean over the last 100 episodes and 30 seeds (1000–1029):
+Final √VE, the mean over the last 100 episodes and 30 seeds (1000–1029); 95% CI half-widths are at most 0.0002:
 
-| method | basis | order 5 | order 10 | order 20 |
-|---|---|---|---|---|
-| gradient MC | polynomial | 0.0134 | 0.0096 | 0.0075 |
-| semi-gradient TD(0) | polynomial | 0.0127 | 0.0083 | 0.0054 |
-| gradient MC | Fourier | 0.0082 | 0.0032 | 0.0030 |
-| semi-gradient TD(0) | Fourier | 0.0070 | 0.0020 | 0.0018 |
+| basis | order 5 | order 10 | order 20 |
+|---|---|---|---|
+| polynomial | 0.0138 | 0.0082 | 0.0057 |
+| Fourier | 0.0070 | 0.0018 | 0.0016 |
 
-- **TD(0) beats MC.** It ends lower than MC for every basis and order, and is lower for almost
-  all of learning. The exceptions are the first 10–41 episodes with Fourier features, and order-5
-  polynomial, where the two curves cross back and forth between episodes 37 and 376.
-  - TD Fourier first drops below √VE 0.01 at episodes 73, 23 and 24 for orders 5, 10 and 20.
-  - MC Fourier gets there at episodes 234, 30 and 26.
-  - Episodes are long and returns are noisy, so TD's lower-variance target wins. TD's bias toward
-    its fixed point costs little here, because these bases fit v_π closely.
-- **Fourier beats polynomial** for both methods, as on the random walk.
+- **Fourier beats polynomial at every order**, as on the random walk, ending 2.0× (order 5), 4.6×
+  (order 10) and 3.6× (order 20) lower. Polynomial is lower only for the first 7, 11 and 21
+  episodes; after that the Fourier curve stays below for the rest of the run.
+  - Fourier first drops below √VE 0.01 at episodes 91, 29 and 30 for orders 5, 10 and 20.
+  - Polynomial gets there at episodes 146 (order 10) and 76 (order 20), and never at order 5.
+- **It isn't representational.** At order 5 the TD fixed point's √VE is 0.0009 for polynomial and
+  0.0062 for Fourier, and at orders 10 and 20 both bases span all 46 states (fixed point = v_π).
+  Polynomial is limited by slow learning, matching its far worse conditioning (cond(XᵀDX) about
+  10¹¹ vs 10³–10⁴ for Fourier).
 - **Order matters here**, unlike on the random walk. Going from order 5 to 10 cuts the Fourier
-  error by more than half. Order 5 is too coarse for the sharp rise in v_π next to G.
+  error by about 4×; orders 10 and 20 overlap from about episode 130. Each polynomial order
+  improves on the last, and polynomial order 20 ends below Fourier order 5. Order 5 is too coarse
+  for the sharp rise in v_π next to G.
 
 ### Maze step-size study (order 20)
 
@@ -506,42 +505,32 @@ Final √VE, the mean over the last 100 episodes and 30 seeds (1000–1029):
 python -m experiments.maze_step_size_study
 ```
 
-This runs both methods with both bases at order 20 (441 features) over 41 normalized step sizes,
-3×10⁻⁵ to 0.3 at 10 per decade. Each gets 30 seeds and 1000 episodes: 4,920 runs, which took
-3 h 23 min on 6 processes. It records the same two summaries as the random-walk study (auc and
+This runs TD(0) with both bases at order 20 (441 features) over 41 normalized step sizes,
+3×10⁻⁵ to 0.3 at 10 per decade. Each gets 30 seeds and 1000 episodes: 2,460 runs, about
+1 h 40 min on 6 processes. It records the same two summaries as the random-walk study (auc and
 final). The settings are in `configs/maze_step_size_study.toml`. Options: `--bases`, `--order`,
 `--alpha-min`, `--alpha-max`, `--alphas-per-decade`, `--seeds`, `--seed-start`, `--episodes`, `--workers` and
 `--out-dir`.
 
 Outputs go to `results/maze_step_size_study/`:
-- `results.npz` holds `auc` and `final` with shape (line, α, seed), along with `alphas`, `methods`, `bases`, `order`, `seeds` and `episodes`.
-- `step_size_auc.png` and `step_size_final.png` plot one line per method and basis, with the legend below the plot.
+- `results.npz` holds `auc` and `final` with shape (basis, α, seed), along with `alphas`, `bases`, `order`, `seeds` and `episodes`.
+- `step_size_auc.png` and `step_size_final.png` plot one line per basis, with the legend below the plot.
 
-| method | basis | best α (auc) | mean √VE | best α (final) | final √VE | diverges from |
-|---|---|---|---|---|---|---|
-| gradient MC | polynomial | 1.5×10⁻⁴ | 0.0087 | 1.2×10⁻⁴ | 0.0074 | 1.9×10⁻³ |
-| gradient MC | Fourier | 1.9×10⁻³ | 0.0033 | 7.5×10⁻⁴ | 0.0016 | 6.0×10⁻² |
-| semi-gradient TD(0) | polynomial | 4.8×10⁻³ | 0.0067 | 3.0×10⁻³ | 0.0054 | 3.0×10⁻² |
-| semi-gradient TD(0) | Fourier | 2.4×10⁻² | 0.0022 | 4.8×10⁻³ | 0.0007 | — |
+| basis | best α (auc) | mean √VE | best α (final) | final √VE | diverges from |
+|---|---|---|---|---|---|
+| polynomial | 4.8×10⁻³ | 0.0067 | 3.0×10⁻³ | 0.0054 | 3.0×10⁻² |
+| Fourier | 2.4×10⁻² | 0.0022 | 4.8×10⁻³ | 0.0007 | — |
 
 "Diverges from" is the smallest α where the mean √VE goes above the error of w = 0. For the
-polynomial basis, every seed blows up to NaN at the largest 10–11 step sizes. No Fourier run
-produces NaN. MC Fourier's error climbs steadily above about 0.01, and TD Fourier stays below the
-w = 0 error across the whole grid.
+polynomial basis, every seed blows up to NaN at the largest step sizes. No Fourier run produces
+NaN, and Fourier stays below the w = 0 error across the whole grid.
 
-- **The ranking holds when every line gets its own best α.** TD(0) beats MC for both bases, and
-  Fourier beats polynomial for both methods. So the learning-curve result isn't caused by the
-  fixed α values chosen there.
-- **TD(0) tolerates larger steps.** Its best auc α is 13× (Fourier) to 32× (polynomial) larger
-  than MC's. That fits its lower-variance target.
-- **TD Fourier is the most forgiving.** Its auc stays within 2× of its minimum from 5×10⁻³ to 0.12,
-  a range of more than a decade. MC polynomial's good range ends abruptly, and it diverges about
-  13× above its best α.
+- **The ranking holds when each basis gets its own best α.** Fourier beats polynomial on both
+  summaries, so the learning-curve result isn't caused by the α values chosen there.
+- **Fourier tolerates larger steps.** Its best auc α is 5× polynomial's, and its auc stays within
+  2× of its minimum from 5×10⁻³ to 0.12, a range of more than a decade.
 - **The best α for the final error is smaller than the best α for auc**, as on the random walk.
-  For TD Fourier it is 5× smaller: settling to 0.0007 costs a slower start.
-- **The learning-curve α values sit near these optima.** That experiment used, for order 20,
-  MC polynomial 10⁻⁴, MC Fourier 3×10⁻³, TD polynomial 3×10⁻³ and TD Fourier 3×10⁻². Each is
-  within a factor of 2 of the best auc α found here.
+  For Fourier it is 5× smaller: settling to 0.0007 costs a slower start.
 
 ## Tests
 
@@ -589,9 +578,9 @@ The suite checks:
 - **2D features.** (order + 1)² features with a bias, hand-checked polynomial and Fourier
   values, 1D `coords` equal to the default, and bad coordinates rejected.
 - **Semi-gradient TD(0).** `step` and `end` match hand-computed updates. It learns during the
-  episode (MC doesn't). With tabular features on the maze, it gets within 15% of the initial error.
+  episode (gradient MC doesn't). With tabular features on the maze, it gets within 15% of the initial error.
 - **Report figures.** `make_figures` writes the four maze PDFs from small maze runs and the
   random-walk true value, and skips results files that are missing.
 - **Scripts.** Every script runs with small settings and writes its outputs: the true-value plots,
-  the basis comparison, both step-size studies and the maze comparison.
+  the basis comparison, both step-size studies and the maze basis comparison.
 

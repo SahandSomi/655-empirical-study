@@ -7,14 +7,14 @@ import argparse
 import numpy as np
 import pytest
 
-from experiments import compare_bases, maze_step_size_study, maze_td_vs_mc, step_size_study
+from experiments import compare_bases, maze_step_size_study, maze_compare_bases, step_size_study
 from experiments.config import CONFIG_DIR, add_run_args, load_config, seed_list
 
 SCRIPTS = [
     (compare_bases, "compare_bases.toml"),
     (compare_bases, "compare_bases_tuned.toml"),
     (step_size_study, "step_size_study.toml"),
-    (maze_td_vs_mc, "maze_td_vs_mc.toml"),
+    (maze_compare_bases, "maze_compare_bases.toml"),
     (maze_step_size_study, "maze_step_size_study.toml"),
 ]
 
