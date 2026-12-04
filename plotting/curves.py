@@ -41,11 +41,12 @@ def plot_learning_curves(errors: np.ndarray, labels: list[str], title: str, subt
 
 def plot_sensitivity(values: np.ndarray, alphas: np.ndarray, labels: list[str], ylabel: str,
                      subtitle: str, initial_error: float, title: str = "Gradient MC step-size sensitivity",
-                     xlabel: str = r"Step size $\alpha$ (log scale)"):
+                     xlabel: str = r"Step size $\alpha$ (log scale)", legend: dict | None = None):
     """One line per label: mean over seeds against alpha (log x), 95% CI band, best alpha marked.
 
     ``values[line, alpha, seed]``. The y-axis stops a little above the error of w = 0, so a step size
-    that makes learning diverge leaves the top of the plot instead of squashing the rest. Returns ``(fig, ax)``.
+    that makes learning diverge leaves the top of the plot instead of squashing the rest.
+    ``legend`` overrides the ``ax.legend`` settings (default: top right, one column). Returns ``(fig, ax)``.
     """
     fig, ax = plt.subplots(figsize=(7.5, 4.8), facecolor=SURFACE)
     for k, label in enumerate(labels):
@@ -63,7 +64,7 @@ def plot_sensitivity(values: np.ndarray, alphas: np.ndarray, labels: list[str], 
     ax.set_ylim(0, 1.1 * initial_error)
     ax.set_xlabel(xlabel, color=INK_SECONDARY)
     ax.set_ylabel(ylabel, color=INK_SECONDARY)
-    style_legend(ax.legend(frameon=False, loc="upper right"))
+    style_legend(ax.legend(**{"frameon": False, "loc": "upper right", **(legend or {})}))
     ax.text(0.0, -0.17, "Dots mark each line's best step size.", transform=ax.transAxes, color=INK_SECONDARY, fontsize=8)
     style_axes(ax)
     add_titles(ax, title, subtitle)

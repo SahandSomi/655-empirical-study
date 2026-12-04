@@ -35,68 +35,56 @@
 \begin{document}
 
 \begin{center}
-  {\large\bfseries Polynomial vs.\ Fourier Bases on the 1000-State Random Walk}\\[0.8ex]
+  {\large\bfseries Polynomial vs.\ Fourier Bases: 1000-State Random Walk and Dyna Maze}\\[0.8ex]
   Sahand Somi \quad CCID: ssomi \quad Study \todo{study number} \quad Option \todo{option number}
 \end{center}
 
 \section*{Part 1: Reproduction}
 
 \head{Hypothesis} We investigate how polynomial and Fourier features perform with linear function
-approximation on the 1000-state random walk, using gradient Monte Carlo prediction. We run this
-experiment to reproduce Figure~9.5 of \citet{sutton2018}.
+approximation on the 1000-state random walk, using gradient Monte Carlo prediction, to reproduce
+Figure~9.5 of \citet{sutton2018}.
 
-\head{Experimental setup} The task is the 1000-state random walk \citep[Example~9.1]{sutton2018}. A
-token starts in the middle of a line of 1000 squares and jumps a random distance left or right each
-turn; falling off the left end loses and falling off the right end wins, and the goal is to predict
-the outcome from each square. States are 1--1000, plus a terminal state at each end. With no actions,
-this is a prediction problem. Every episode starts in state 500, and each step moves to one of the
-100 states on either side, each with probability $1/200$. A jump past state 1 or 1000 ends the
-episode. The reward is $-1$ for ending on the left, $+1$ on the right and $0$ otherwise, with
-$\gamma = 1$. The algorithm is gradient Monte Carlo with linear function approximation,
-$\hat v(s, \w) = \w^\top \x(s)$. With $\tilde s = (s - 1)/999$, the polynomial features are
-$x_i(s) = \tilde s^{\,i}$ and the Fourier features are $x_i(s) = \cos(i \pi \tilde s)$, for
-$i = 0, \dots, n$. After each episode,
+\head{Experimental setup} The task is the 1000-state random walk \citep[Example~9.1]{sutton2018}, a
+prediction problem with states 1--1000 and a terminal state at each end. Episodes start in
+state 500, and each step moves to one of the 100 states on either side with probability
+$1/200$; a jump past state 1 or 1000 ends the episode with reward $-1$ (left) or $+1$ (right). All
+other rewards are 0, and $\gamma = 1$. Gradient Monte Carlo uses $\hat v(s, \w) = \w^\top \x(s)$
+with, for $\tilde s = (s - 1)/999$ and $i = 0, \dots, n$, polynomial features
+$x_i(s) = \tilde s^{\,i}$ or Fourier features $x_i(s) = \cos(i \pi \tilde s)$. After each episode,
 $\w \leftarrow \w + \alpha\,[G_t - \hat v(S_t, \w)]\,\x(S_t)$ for $t = 0, \dots, T - 1$ in order,
 with return $G_t$. We compared both bases at orders $n = 5$, 10 and 20 with the book's step sizes
-($\alpha = 10^{-4}$ polynomial, $5 \times 10^{-5}$ Fourier) and zero initial weights. Each
-configuration was run 30 times for 5000 episodes, with seeds 1000--1029 used only by the environment.
-To check the step sizes, a step-size study ran 31 values spaced evenly on a log scale from $10^{-6}$
-to $10^{-3}$ on seeds 0--29, scoring each run by its mean $\rve$ over all episodes (a scaled area
-under the curve; Figure~\ref{fig:step-size}), and we reran the comparison at each basis's best step
-size (Figure~\ref{fig:tuned}). Throughout, step sizes were chosen on seeds 0--29 and final
-comparisons used seeds 1000--1029, to avoid selection bias.
-After every episode we measured $\rve = \sqrt{\sum_s \mu(s)\,[v_\pi(s) - \hat v(s, \w)]^2}$, where
-$v_\pi$ is from iterative policy evaluation (tolerance $10^{-10}$; Figure~\ref{fig:rw-true}) and
-$\mu$ is the exact on-policy distribution.
+($\alpha = 10^{-4}$ polynomial, $5 \times 10^{-5}$ Fourier) and zero initial weights, running each
+configuration 30 times for 5000 episodes on seeds 1000--1029. Step sizes were only ever studied on
+separate seeds 0--29 (Appendix~\ref{app:step-size-walk}), to avoid selection bias. After every episode we
+measured $\rve = \sqrt{\sum_s \mu(s)\,[v_\pi(s) - \hat v(s, \w)]^2}$, with $v_\pi$ from iterative
+policy evaluation (tolerance $10^{-10}$; Figure~\ref{fig:rw-true}) and $\mu$ the exact on-policy
+distribution.
 
-\head{Result description} Figure~\ref{fig:learning-curves} shows that Fourier bases reached lower
-error than polynomial bases throughout learning, and that the order mattered little within either basis. It
-plots $\rve$ against episode. Each point is the mean over 30 runs, and shaded bands are 95\%
-confidence intervals ($\pm 1.96$ standard errors). All curves started near 0.40, the error of zero
-weights. At every episode, every Fourier curve was below every polynomial curve. The Fourier curves
-dropped below 0.10 by episode 1620 and ended at 0.055--0.058, and the polynomial curves ended at
-0.110--0.121. Within a basis, the curves differed by at most 0.006 (Fourier) and 0.016 (polynomial),
-and polynomial confidence intervals overlapped almost everywhere. In the step-size study, the best
-step size was $2.0 \times 10^{-4}$ (polynomial) and $7.9 \times 10^{-5}$ (Fourier) for every order,
-the book's step sizes were within 10\% of the best, and Fourier was lower at every step size up to
-$6.3 \times 10^{-4}$. At the best step sizes, every Fourier curve was again below every polynomial
-curve at every episode (mean $\rve$ 0.102--0.104 vs.\ 0.163--0.167).
+\head{Result description} Figure~\ref{fig:learning-curves} (means over 30 runs, 95\% confidence
+bands) shows that Fourier bases reached lower error than polynomial bases throughout learning, and
+that order mattered little within either basis. All curves started near 0.40, the error of zero
+weights, and at every episode every Fourier curve was below every polynomial curve. The Fourier
+curves dropped below 0.10 by episode 1620 and ended at 0.055--0.059, and the polynomial curves
+ended at 0.121--0.131 (mean over the last 500 episodes). Within a basis, the curves differed by at
+most 0.006 (Fourier) and 0.016 (polynomial). The book's step sizes were within 9\% of the best for every basis and order, and with
+each basis at its best step size every Fourier curve was again below every polynomial curve at every
+episode (Appendix~\ref{app:step-size-walk}).
 
-\head{Result discussion} Our results reproduce the main pattern of Figure~9.5: Fourier bases
-learn faster than polynomial bases, even with half the step size, and tuning each basis's step size
-does not close the gap. It is also unlikely to come from what the bases can represent: a $\mu$-weighted least-squares fit of $v_\pi$ gives $\rve$ below 0.01
-for every basis and order, so learning speed is the limit. A post-hoc, untested explanation is
-conditioning. The condition number of $X^\top D X$, with $D = \mathrm{diag}(\mu)$,
-is about 10 for Fourier bases but about $10^7$ for polynomial order 5, and the matrix is
-numerically singular at order 20, because powers of $\tilde s$ on $[0, 1]$ are nearly collinear.
-Gradient descent with one step size barely moves along low-eigenvalue directions. This may also
-explain why higher polynomial orders help little, while Fourier order 5 already fits $v_\pi$ to
-within 0.008. In the book, one polynomial curve (red) falls faster than the others early
-on, but no polynomial order stood out in our results. The book does not label the orders or show
-variability, and unspecified details such as state scaling could matter for such poorly conditioned
-features. We did not test this and leave the difference unresolved.
+\head{Result discussion} Our results reproduce the main pattern of Figure~9.5: Fourier bases learn
+faster than polynomial bases, even with half the step size, and tuning each basis's step size does
+not close the gap. Nor is the gap about what the bases can represent: a $\mu$-weighted least-squares
+fit of $v_\pi$ gives $\rve$ below 0.01 for every basis and order, so learning speed is the limit. A
+post-hoc, untested explanation is conditioning. The condition number of $X^\top D X$, with
+$D = \mathrm{diag}(\mu)$, is about 10 for Fourier bases but about $10^7$ for polynomial order 5, and
+the matrix is numerically singular at order 20, because powers of $\tilde s$ on $[0, 1]$ are nearly
+collinear; gradient descent with one step size barely moves along low-eigenvalue directions. This
+may also explain why higher polynomial orders help little, while Fourier order 5 already fits
+$v_\pi$ to within 0.008. One unlabelled polynomial curve in the book falls faster than the others
+early on; none stood out in ours, perhaps because of unspecified details such as state scaling,
+which we did not test.
 
-\section*{Part 2: Extension: Polynomial vs.\ Fourier Bases with Semi-Gradient TD(0) on the Dyna Maze}
+\section*{Part 2: Extension: Semi-Gradient TD(0) on the Dyna Maze}
 
 \head{Hypothesis} We expect Part 1's result to carry over to a different algorithm and a
 two-dimensional state space: with semi-gradient TD(0) on the Dyna Maze, Fourier bases should reach
@@ -112,44 +100,42 @@ With each cell scaled to $\mathbf{s} \in [0, 1]^2$, the features are $\prod_j s_
 (polynomial) and $\cos(\pi\,\mathbf{c}^\top \mathbf{s})$ (Fourier) for
 $\mathbf{c} \in \{0, \dots, n\}^2$, $n = 5$, 10, 20 (36, 121, 441 features). TD(0) updates
 $\w \leftarrow \w + \alpha\,[R_{t+1} + \gamma \hat v(S_{t+1}, \w) - \hat v(S_t, \w)]\,\x(S_t)$
-after every step, with $\hat v(\mathrm{G}) = 0$ and zero initial weights. Each agent uses
-$\alpha / \mathbb{E}_\mu[\x^\top \x]$ \citep[Eq.~9.19]{sutton2018}, so one normalised $\alpha$ per
-basis suits every order; it was chosen by the best mean $\rve$ in a step-size study at order 20 (41
-values from $3 \times 10^{-5}$ to 0.3, seeds 0--29, 1000 episodes; Figure~\ref{fig:maze-step-size}).
-All 6 configurations were then run on seeds 1000--1029 for 1000 episodes
-(Figure~\ref{fig:maze-learning-curves}), with $\rve$ measured as in Part 1 using the exact $v_\pi$ and
-$\mu$ (Figure~\ref{fig:maze}).
+after every step, with $\hat v(\mathrm{G}) = 0$ and zero initial weights. The step size is
+$\alpha / \mathbb{E}_\mu[\x^\top \x]$ \citep[Eq.~9.19]{sutton2018}, with normalised
+$\alpha = 4.75 \times 10^{-3}$ (polynomial) and $2.38 \times 10^{-2}$ (Fourier), the best in a pilot
+step-size study at order 20 on seeds 0--29 (Appendix~\ref{app:step-size-maze}). All 6
+configurations were run on seeds 1000--1029 for 5000 episodes, with $\rve$ measured as in Part~1
+using the exact $v_\pi$ and $\mu$.
 
 \head{Result description} Figure~\ref{fig:maze-learning-curves} shows that at every order Fourier
-features reached lower $\rve$ than polynomial features after the first few episodes, and that,
-unlike on the random walk, order mattered for both bases. All curves started near 0.017, the error
-of zero weights. At orders 5, 10 and 20 the polynomial curve was lower for the first 7, 11 and 21
-episodes, and from then on the Fourier curve stayed below it for the rest of the run. Fourier
-dropped below 0.01 by episodes 91, 29 and 30; polynomial reached it only at orders 10 and 20
-(episodes 146 and 76). The final $\rve$ (last 100 episodes), Fourier vs.\ polynomial, was 0.0070
-vs.\ 0.0138, 0.0018 vs.\ 0.0082 and 0.0016 vs.\ 0.0057 (orders 5, 10, 20; 95\% confidence
-half-widths $\le 0.0002$), so polynomial ended 2.0--4.6 times higher. The Fourier order-10 and
-order-20 curves overlapped from about episode 130 on, while each polynomial order improved on the
-previous one, and polynomial order 20 ended below Fourier order 5. The best normalised step size
-was $2.4 \times 10^{-2}$ for Fourier and $4.75 \times 10^{-3}$ for polynomial. At order 5, the
-TD fixed point's $\rve$ was 0.0009 for polynomial and 0.0062 for Fourier (least-squares fit 0.0006
-and 0.0046), and 0 for both bases at higher orders.
+reached lower $\rve$ than polynomial after the first few episodes, and that, unlike on the random
+walk, order mattered for both bases. All curves started near 0.017, the error of zero weights. At
+orders 5, 10 and 20 the polynomial curve was lower for the first 7, 11 and 21 episodes, and the
+Fourier curve was below it for the rest of the 5000 episodes. The final
+$\rve$ (last 500 episodes), Fourier vs.\ polynomial, was 0.0067 vs.\ 0.0120, 0.0018 vs.\ 0.0075 and
+0.0016 vs.\ 0.0047 (orders 5, 10, 20; 95\% confidence half-widths $\le 0.0001$), so polynomial
+ended 1.8--4.2 times higher. The Fourier order-10 and order-20 curves overlapped from about episode
+140, each polynomial order improved on the previous one, and polynomial order 20 ended below Fourier
+order 5; all curves changed little after episode 1000. At order 5, the TD fixed point's $\rve$ was
+0.0009 for polynomial and 0.0062 for Fourier, and 0 for both bases at higher orders.
 
 \head{Result discussion} The hypothesis largely holds: at every order Fourier learned faster and
 ended lower, and order mattered, but Fourier was not lower throughout learning, since polynomial
-led for the first 7--21 episodes. As in Part 1, the gap does not come from what the bases can
-represent: at order 5 polynomial's fixed point is closer to $v_\pi$ than Fourier's, and at orders 10
-and 20 both bases span all 46 states, yet polynomial still ended 2--5 times higher. A post-hoc,
-untested explanation is again conditioning: the condition number of $X^\top D X$ is about
-$10^3$--$10^4$ for Fourier but about $10^{11}$ for polynomial, so with one step size polynomial
-makes slow progress along its low-eigenvalue directions and stays far above its fixed point after
-1000 episodes, while Fourier at orders 10 and 20 reaches a floor set by its step size within about 130
-episodes. Order matters here, unlike on the walk, because order 5 cannot represent the sharp rise
-of $v_\pi$ next to G. Step sizes were tuned at order 20 only, so orders 5 and 10 may be slightly off
-their best, and we studied a single maze and policy.
+led for the first 7--21 episodes. As in Part~1, the gap is not about representation: at order 5
+polynomial's fixed point is closer to $v_\pi$ than Fourier's, and at orders 10 and 20 both bases
+span all 46 states, yet polynomial ended 2.9--4.2 times higher. Nor is it about step sizes: the full
+step-size study (Appendix~\ref{app:step-size-maze}) shows that the best normalised $\alpha$ depends
+on order, but with each basis and order at its own best step size Fourier was still 1.8--5.6 times
+lower, and our step sizes are near-optimal for polynomial but not for Fourier. A post-hoc, untested
+explanation is again conditioning: the condition number of $X^\top D X$ is about $10^3$--$10^4$ for
+Fourier but about $10^{11}$ for polynomial, so polynomial makes slow progress along its
+low-eigenvalue directions and stays far above its zero-error fixed point after 5000 episodes, while
+Fourier at orders 10 and 20 reaches a floor set by its step size within about 150 episodes. Order
+matters here because order 5 cannot represent the sharp rise of $v_\pi$ next to G. We studied a
+single maze and policy.
 
 % ---------------------------------------------------------------------------------------------
-% References and figures follow the two pages of main text.
+% References, figures and the step-size studies follow the two pages of main text.
 \clearpage
 \begin{thebibliography}{1}
 \bibitem[Sutton and Barto(2018)]{sutton2018}
@@ -159,7 +145,10 @@ R.~S. Sutton and A.~G. Barto.
 \end{thebibliography}
 
 \appendix
-\section*{Appendix: Figures}
+\renewcommand{\thefigure}{\thesection\arabic{figure}}
+
+\section{Figures}
+\setcounter{figure}{0}
 
 \begin{figure}[!h]
   \centering
@@ -184,6 +173,82 @@ R.~S. Sutton and A.~G. Barto.
 
 \begin{figure}[p]
   \centering
+  \includegraphics[width=\textwidth]{maze_true_value.pdf}
+  \caption{The Dyna Maze \citep[Example~8.1]{sutton2018} under the equiprobable random policy, with
+    reward $+1$ on reaching G and $\gamma = 0.95$. Left: true value $v_\pi(s)$ from solving
+    $(I - \gamma P)\,v = r$. Right: on-policy distribution $\mu(s)$, with discounting treated as
+    termination. Walls are dark grey, and both colour scales are logarithmic.}
+  \label{fig:maze}
+
+  \vspace{3ex}
+  \includegraphics[width=0.82\textwidth]{maze_learning_curves.pdf}
+  \caption{Semi-gradient TD(0) on the Dyna Maze with two-dimensional polynomial and Fourier bases of
+    orders 5, 10 and 20; each (basis, order) has the same colour as in Figure~\ref{fig:learning-curves}.
+    Each agent uses step size $\alpha / \mathbb{E}_\mu[\x^\top \x]$ with normalised
+    $\alpha = 4.75 \times 10^{-3}$ for the polynomial bases and $2.38 \times 10^{-2}$ for the Fourier
+    bases, $\gamma = 0.95$ and weights initialised to zero. Each curve is the mean $\rve$ after each
+    episode over 30 independent runs (seeds 1000--1029) of 5000 episodes. Shaded regions are 95\%
+    confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
+  \label{fig:maze-learning-curves}
+\end{figure}
+
+\clearpage
+\section{Step-Size Parameter Studies}
+\setcounter{figure}{0}
+
+Both studies use only seeds 0--29, disjoint from the seeds 1000--1029 of every comparison in the main
+text, so choosing a step size cannot bias a comparison. Each run is scored two ways: by its mean
+$\rve$ over all episodes (a scaled area under the learning curve, which rewards fast learning) and by
+its mean $\rve$ over the last 10\% of episodes (which rewards a low final error). The best step size
+is the one with the lowest mean score over the 30 runs.
+
+\subsection{Random walk: gradient Monte Carlo}
+\label{app:step-size-walk}
+
+\head{Setup} Each basis and order from Part~1 was run at 31 step sizes spaced evenly on a log scale
+from $10^{-6}$ to $10^{-3}$ (10 per factor of ten), 30 runs of 5000 episodes each, with everything
+else as in Part~1 (Figure~\ref{fig:step-size}).
+
+\head{Results} By mean $\rve$ over all episodes, the best step size was $2.0 \times 10^{-4}$ for
+every polynomial basis and $7.9 \times 10^{-5}$ for every Fourier basis, with means 0.162--0.166 and
+0.100--0.103. The book's step sizes, half and about two-thirds of these, gave means 5--9\% higher,
+so Part~1 used near-optimal step sizes. By final error the best step sizes were smaller
+($1.3$--$1.6 \times 10^{-4}$ polynomial, $4.0 \times 10^{-5}$ Fourier), the usual trade of speed for
+a lower final error. At the same order, Fourier was lower than polynomial at every step size up to
+$6.3 \times 10^{-4}$ by mean $\rve$ over all episodes and up to $3.2 \times 10^{-4}$ by final error,
+and no line's mean error grew above that of zero weights. Rerunning the Part~1 comparison on seeds
+1000--1029 with each basis near its best step size (Figure~\ref{fig:tuned}) gave the same ranking:
+every Fourier curve was below every polynomial curve at every episode, with mean $
+ve$ over all
+episodes 0.102--0.105 for Fourier and 0.164--0.167 for polynomial.
+
+\subsection{Dyna Maze: semi-gradient TD(0)}
+\label{app:step-size-maze}
+
+\head{Setup} Each basis and order from Part~2 was run at 41 normalised step sizes spaced evenly on a
+log scale from $3 \times 10^{-5}$ to 0.3 (10 per factor of ten), 30 runs of 5000 episodes each, with
+everything else as in Part~2 (Figure~\ref{fig:maze-step-size}). The Part~2 step sizes came earlier,
+from a pilot of this study at order 20 only with 1000 episodes per run, where the best normalised
+$\alpha$ by mean $\rve$ over all episodes was $4.75 \times 10^{-3}$ (polynomial) and
+$2.38 \times 10^{-2}$ (Fourier).
+
+\head{Results} By mean $\rve$ over all episodes, the best normalised step size was
+$6.0 \times 10^{-4}$, $1.9 \times 10^{-3}$ and $3.0 \times 10^{-3}$ for polynomial orders 5, 10 and
+20 (means 0.0123, 0.0079 and 0.0054), and $1.5 \times 10^{-2}$, $7.5 \times 10^{-3}$ and
+$7.5 \times 10^{-3}$ for Fourier (0.0069, 0.0014 and 0.0013; 95\% confidence half-widths
+$\le 3 \times 10^{-5}$). So normalising by $\mathbb{E}_\mu[\x^\top \x]$ did not make one $\alpha$
+suit every order: polynomial's best step size grew fivefold from order 5 to order 20. Even so, at
+every order Fourier's best was lower than polynomial's best, by a factor of 1.8, 5.6 and 4.1. Fourier
+was lower than polynomial at the same order at every step size from $6.0 \times 10^{-4}$ up, while
+polynomial was lower at the smallest step sizes, where Fourier has barely moved from the error of
+zero weights (0.0176). Polynomial's mean rose above that error from $\alpha \approx 0.02$--0.04, and at
+orders 10 and 20 every run diverged at $\alpha \ge 0.12$ and $\alpha \ge 0.038$; no Fourier run
+diverged. At the Part~2 step sizes, polynomial's mean $\rve$ over all episodes was within 5\% of its
+best at every order, and Fourier's within 1\% at order 5 but 30--35\% above its best at orders 10 and
+20. The Part~2 comparison therefore, if anything, understates Fourier's advantage.
+
+\begin{figure}[p]
+  \centering
   \begin{subfigure}{\textwidth}
     \centering
     \includegraphics[width=0.82\textwidth]{step_size_auc.pdf}
@@ -198,45 +263,26 @@ R.~S. Sutton and A.~G. Barto.
     \caption{Mean $\rve$ over the last 500 episodes of a run.}
     \label{fig:step-size-final}
   \end{subfigure}
-  \caption{Step-size sensitivity of gradient Monte Carlo for polynomial and Fourier bases of orders 5,
-    10 and 20. Each line uses 31 step sizes spaced evenly on a log scale from $10^{-6}$ to $10^{-3}$
-    (10 per factor of ten), with 30 independent runs (seeds 0--29) of 5000 episodes per step size and
-    weights initialised to zero. Lines are means over the 30 runs, and shaded regions are 95\%
-    confidence intervals ($\pm 1.96$ standard errors). Dots mark the step size with the lowest mean
-    for each line. The vertical axis stops at 1.1 times the error of the initial zero weights.}
+  \caption{Step-size sensitivity of gradient Monte Carlo on the 1000-state random walk for polynomial
+    and Fourier bases of orders 5, 10 and 20. Each line uses 31 step sizes spaced evenly on a log scale
+    from $10^{-6}$ to $10^{-3}$ (10 per factor of ten), with 30 independent runs (seeds 0--29) of 5000
+    episodes per step size and weights initialised to zero. Lines are means over the 30 runs, and
+    shaded regions are 95\% confidence intervals ($\pm 1.96$ standard errors). Dots mark the step size
+    with the lowest mean for each line. The vertical axis stops at 1.1 times the error of the initial
+    zero weights.}
   \label{fig:step-size}
 \end{figure}
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=0.9\textwidth]{learning_curves_tuned.pdf}
+  \includegraphics[width=0.82\textwidth]{learning_curves_tuned.pdf}
   \caption{Gradient Monte Carlo on the 1000-state random walk as in Figure~\ref{fig:learning-curves},
-    but with each basis at its best step size from Figure~\ref{fig:step-size-auc}:
-    $\alpha = 2.0 \times 10^{-4}$ for the polynomial bases and $\alpha = 7.9 \times 10^{-5}$ for
-    the Fourier bases. Each curve is the mean $\rve$ over 30 independent runs on fresh seeds
-    (1000--1029, disjoint from the seeds 0--29 that chose the step sizes) of 5000 episodes. Shaded
-    regions are 95\% confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
+    but with each basis near its best step size from Figure~\ref{fig:step-size-auc}:
+    $\alpha = 1.89 \times 10^{-4}$ for the polynomial bases and $\alpha = 7.54 \times 10^{-5}$ for
+    the Fourier bases. Each curve is the mean $\rve$ over 30 independent runs on seeds 1000--1029
+    (disjoint from the seeds 0--29 that chose the step sizes) of 5000 episodes. Shaded regions are
+    95\% confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
   \label{fig:tuned}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\textwidth]{maze_true_value.pdf}
-  \caption{The Dyna Maze \citep[Example~8.1]{sutton2018} under the equiprobable random policy, with
-    reward $+1$ on reaching G and $\gamma = 0.95$. Left: true value $v_\pi(s)$ from solving
-    $(I - \gamma P)\,v = r$. Right: on-policy distribution $\mu(s)$, with discounting treated as
-    termination. Walls are dark grey, and both colour scales are logarithmic.}
-  \label{fig:maze}
-
-  \vspace{3ex}
-  \includegraphics[width=\textwidth]{maze_learning_curves.pdf}
-  \caption{Semi-gradient TD(0) on the Dyna Maze with two-dimensional polynomial and Fourier bases of
-    orders 5, 10 and 20. Each (basis, order) has the same colour as in the random-walk figures. Each agent uses step
-    size $\alpha / \mathbb{E}_\mu[\x^\top \x]$ with the normalised $\alpha$ in the subtitle, $\gamma = 0.95$
-    and weights initialised to zero. Each curve is the mean $\rve$ after each episode over 30
-    independent runs (seeds 1000--1029) of 1000 episodes. Shaded regions are 95\% confidence intervals
-    ($\pm 1.96$ standard errors over the 30 runs).}
-  \label{fig:maze-learning-curves}
 \end{figure}
 
 \begin{figure}[p]
@@ -244,7 +290,7 @@ R.~S. Sutton and A.~G. Barto.
   \begin{subfigure}{\textwidth}
     \centering
     \includegraphics[width=0.82\textwidth]{maze_step_size_auc.pdf}
-    \caption{Mean $\rve$ over all 1000 episodes of a run.}
+    \caption{Mean $\rve$ over all 5000 episodes of a run.}
     \label{fig:maze-step-size-auc}
   \end{subfigure}
 
@@ -252,17 +298,17 @@ R.~S. Sutton and A.~G. Barto.
   \begin{subfigure}{\textwidth}
     \centering
     \includegraphics[width=0.82\textwidth]{maze_step_size_final.pdf}
-    \caption{Mean $\rve$ over the last 100 episodes of a run.}
+    \caption{Mean $\rve$ over the last 500 episodes of a run.}
     \label{fig:maze-step-size-final}
   \end{subfigure}
   \caption{Step-size sensitivity of semi-gradient TD(0) on the Dyna Maze with two-dimensional
-    polynomial and Fourier bases of order 20 (441 features). Each agent uses step
-    size $\alpha / \mathbb{E}_\mu[\x^\top \x]$, with 41 normalised $\alpha$ spaced evenly on a log
-    scale from $3 \times 10^{-5}$ to 0.3 (10 per factor of ten), $\gamma = 0.95$ and weights
-    initialised to zero. Each $\alpha$ has 30 independent runs (seeds 0--29) of 1000 episodes. Lines
-    are means over the 30 runs, and shaded regions are 95\% confidence intervals ($\pm 1.96$ standard
-    errors). Dots mark the step size with the lowest mean for each basis. The vertical axis stops at
-    1.1 times the error of the initial zero weights.}
+    polynomial and Fourier bases of orders 5, 10 and 20. Each agent uses step size
+    $\alpha / \mathbb{E}_\mu[\x^\top \x]$, with 41 normalised $\alpha$ spaced evenly on a log scale
+    from $3 \times 10^{-5}$ to 0.3 (10 per factor of ten), $\gamma = 0.95$ and weights initialised to
+    zero. Each $\alpha$ has 30 independent runs (seeds 0--29) of 5000 episodes. Lines are means over
+    the 30 runs, and shaded regions are 95\% confidence intervals ($\pm 1.96$ standard errors). Dots
+    mark the step size with the lowest mean for each line. The vertical axis stops at 1.1 times the
+    error of the initial zero weights; a line that leaves the top has diverged.}
   \label{fig:maze-step-size}
 \end{figure}
 

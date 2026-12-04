@@ -10,7 +10,7 @@ from experiments.parallel import sweep
 from experiments.results import Clock, save_results
 from experiments.runs import BASIS_NAMES, MazeConfig, basis_label, maze_truth, run_maze
 from plotting.curves import plot_learning_curves
-from plotting.style import COLORS, format_alpha, format_seeds, save_figure
+from plotting.style import COLORS, format_alpha, format_seeds, save_figure, style_legend
 
 # Normalized step sizes (see run_maze), the best of the maze step-size study; configs/maze_compare_bases.toml repeats them.
 DEFAULT_ALPHAS = {"polynomial": 4.75e-3, "fourier": 2.38e-2}
@@ -28,8 +28,13 @@ def plot_maze_comparison(errors: np.ndarray, configs: list[MazeConfig], episodes
     alphas = {c.basis: c.alpha for c in configs}
     step_sizes = ", ".join(f"{format_alpha(alphas[b])} {BASIS_NAMES[b]}" for b in bases)  # normalized, see run_maze
     subtitle = f"α = {step_sizes} · {episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI"
-    return plot_learning_curves(errors[lines], labels, "Dyna Maze, semi-gradient TD(0): Fourier vs polynomial bases",
-                                subtitle)
+    fig, ax = plot_learning_curves(errors[lines], labels, "Dyna Maze, semi-gradient TD(0): Fourier vs polynomial bases",
+                                   subtitle)
+    # The maze curves fill the plot, so no corner is free for the legend: add headroom above the
+    # highest curve and put the legend there in two columns (one per basis).
+    ax.set_ylim(0, 1.3 * errors.mean(axis=1).max())
+    style_legend(ax.legend(frameon=False, loc="upper right", ncol=len(bases)))
+    return fig, ax
 
 
 def main(argv: list[str] | None = None) -> int:
