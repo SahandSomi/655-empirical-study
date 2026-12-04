@@ -14,7 +14,7 @@ alpha_fourier = 2.38e-2
 
 seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
 seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
-episodes = 1000            # episodes per run (about 870 steps each under the random policy)
+episodes = 5000            # episodes per run (about 870 steps each under the random policy)
 
 # workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/maze_compare_bases"

@@ -4,7 +4,7 @@
 # These defaults are 2 bases x 41 step sizes x 30 seeds = 2460 runs (about 1 h 40 min on 6 processes).
 
 bases = ["polynomial", "fourier"]   # one line each, all with semi-gradient TD(0)
-order = 20                 # (order + 1)^2 = 441 features
+order = [5,10,20]                   # (order + 1)^2 = 441 features
 
 # Normalized step sizes: the agent uses alpha / E_mu[x.x]. The pilot found every line's best
 # step size inside this range.
@@ -14,7 +14,7 @@ alphas_per_decade = 10     # grid points per factor of 10, evenly spaced on a lo
 
 seeds = 30                 # runs per (basis, step size), seeds seed_start..seed_start+seeds-1
 seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
-episodes = 1000            # episodes per run
+episodes = 5000            # episodes per run
 
 # workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/maze_step_size_study"
