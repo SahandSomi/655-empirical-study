@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from experiments.config import TUNING_SEED_START, add_run_args, parse_args, seed_list
-from experiments.metrics import (METRICS, auc_and_final, best_step_sizes, initial_error, log_grid, per_decade,
+from experiments.metrics import (METRICS, PLOTTED_METRICS, auc_and_final, best_step_sizes, initial_error, log_grid, per_decade,
                                  split_summary)
 from experiments.parallel import sweep
 from experiments.results import Clock, save_results
@@ -17,13 +17,13 @@ from plotting.style import COLORS, format_seeds, save_figure
 
 def plot_walk_sensitivity(results: dict[str, np.ndarray], alphas: np.ndarray, lines: list[tuple[str, int]],
                           episodes: int, seeds: list[int]) -> dict[str, plt.Figure]:
-    """One figure per metric ("auc", "final"); ``results[metric][line, alpha, seed]``, lines are (basis, order)."""
+    """One figure per plotted metric (``PLOTTED_METRICS``); ``results[metric][line, alpha, seed]``, lines are (basis, order)."""
     subtitle = (f"{len(alphas)} step sizes, {per_decade(alphas)} per decade · {episodes:,} episodes · "
                 f"mean of {format_seeds(seeds)} · 95% CI")
     labels = [basis_label(basis, order) for basis, order in lines]
     error_0 = initial_error(*walk_truth())
-    return {metric: plot_sensitivity(results[metric], alphas, labels, ylabel, subtitle, error_0)[0]
-            for metric, ylabel in METRICS.items()}
+    return {metric: plot_sensitivity(results[metric], alphas, labels, METRICS[metric], subtitle, error_0)[0]
+            for metric in PLOTTED_METRICS}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for metric, fig in plot_walk_sensitivity(results, alphas, lines, args.episodes, seeds).items():
         save_figure(fig, args.out_dir / f"step_size_{metric}.png")
-    print(f"Saved results.npz, manifest.json, step_size_auc.png and step_size_final.png to {args.out_dir}")
+    print(f"Saved results.npz, manifest.json, step_size_auc.png to {args.out_dir}")
     return 0
 
 

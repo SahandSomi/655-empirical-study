@@ -11,6 +11,10 @@ METRICS = {
 }
 
 
+# Step-size plots draw only the mean over all episodes; "final" is saved in results.npz but not plotted.
+PLOTTED_METRICS = ("auc",)
+
+
 def rms_value_error(v_hat: np.ndarray, v_true: np.ndarray, mu: np.ndarray) -> float:
     """Root of the mean squared value error, sqrt(VE).
 

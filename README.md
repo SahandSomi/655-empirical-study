@@ -126,8 +126,7 @@ make figures        # or: python -m experiments.make_figures
 ```
 
 This writes `random_walk_true_value.pdf`, `learning_curves.pdf`, `learning_curves_tuned.pdf`, `step_size_auc.pdf`,
-`step_size_final.pdf`, `maze_true_value.pdf`, `maze_learning_curves.pdf`, `maze_step_size_auc.pdf` and
-`maze_step_size_final.pdf` to `report/figures/`. A figure whose results file is missing is
+`maze_true_value.pdf`, `maze_learning_curves.pdf` and `maze_step_size_auc.pdf` to `report/figures/`. A figure whose results file is missing is
 skipped with a message; the two true-value PDFs need no results. Then `make report` compiles
 `report/report.tex` if `pdflatex` is installed (MiKTeX or TeX Live); otherwise upload the
 `report/` folder to Overleaf.
@@ -391,12 +390,12 @@ at 10 per decade, gives 31 step sizes and 5,580 runs, about 1 h 50 min.
 Workers return two numbers per run instead of the whole curve:
 
 - **auc:** mean √VE over all episodes. This rewards learning both fast and well.
-- **final:** mean √VE over the last 10% of episodes, which is where the run ended up.
+- **final:** mean √VE over the last 10% of episodes, which is where the run ended up. It is saved but not plotted.
 
 Outputs go to `results/step_size_study/`:
 
 - `results.npz` holds `auc` and `final` with shape (line, α, seed), along with `alphas`, `bases`, `orders`, `seeds` and `episodes`.
-- `step_size_auc.png` and `step_size_final.png` plot one line per basis and order, with a 95% CI band and a dot at each line's best α.
+- `step_size_auc.png` plots auc against α, one line per basis and order, with a 95% CI band and a dot at each line's best α.
 
 The y-axis stops just above the √VE of w = 0 (0.40), so a diverging α leaves the plot.
 Options: `--bases`, `--orders`, `--alpha-min`, `--alpha-max`, `--alphas-per-decade`, `--seeds`,
@@ -514,7 +513,7 @@ final). The settings are in `configs/maze_step_size_study.toml`. Options: `--bas
 
 Outputs go to `results/maze_step_size_study/`:
 - `results.npz` holds `auc` and `final` with shape (line, α, seed), along with `alphas`, `bases`, `orders`, `seeds` and `episodes`; line k is basis `bases[k]` at order `orders[k]`.
-- `step_size_auc.png` and `step_size_final.png` plot one line per (basis, order), drawn exactly like the random-walk step-size plots.
+- `step_size_auc.png` plots auc against α, one line per (basis, order), drawn exactly like the random-walk step-size plot.
 
 Results at order 20:
 

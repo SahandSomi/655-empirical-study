@@ -66,8 +66,8 @@ def test_step_size_study_script_writes_results_and_plots(tmp_path):
     saved = np.load(tmp_path / "results.npz")
     assert saved["auc"].shape == saved["final"].shape == (4, 3, 2)  # (basis, order) lines x alphas x seeds
     assert list(saved["bases"]) == ["polynomial", "polynomial", "fourier", "fourier"]
-    for name in ("step_size_auc.png", "step_size_final.png"):
-        assert (tmp_path / name).stat().st_size > 0
+    assert (tmp_path / "step_size_auc.png").stat().st_size > 0
+    assert not (tmp_path / "step_size_final.png").exists()  # last-10% errors are saved, not plotted
 
 
 # --- maze: semi-gradient TD(0), Fourier vs polynomial -------------------------------
@@ -93,5 +93,5 @@ def test_maze_step_size_study_writes_results_and_plots(tmp_path):
     assert list(saved["bases"]) == ["polynomial", "polynomial", "fourier", "fourier"]
     assert list(saved["orders"]) == [1, 2, 1, 2]
     np.testing.assert_array_equal(saved["seeds"], [0, 1])  # tuning seeds
-    for name in ("step_size_auc.png", "step_size_final.png"):
-        assert (tmp_path / name).stat().st_size > 0
+    assert (tmp_path / "step_size_auc.png").stat().st_size > 0
+    assert not (tmp_path / "step_size_final.png").exists()  # last-10% errors are saved, not plotted
