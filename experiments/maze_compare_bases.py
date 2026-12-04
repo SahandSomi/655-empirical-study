@@ -2,80 +2,49 @@ from __future__ import annotations
 
 import argparse
 
-import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
-from env.maze import GAMMA
 from experiments.config import EVALUATION_SEED_START, add_run_args, parse_args, seed_list
 from experiments.metrics import initial_error
 from experiments.parallel import sweep
 from experiments.results import Clock, save_results
-from experiments.runs import BASIS_NAMES, MazeConfig, maze_truth, run_maze
-from plotting.curves import RVE_LABEL, mean_and_ci
-from plotting.style import (COLORS, INK_SECONDARY, SURFACE, add_titles, format_seeds, save_figure, style_axes,
-                            style_legend)
+from experiments.runs import BASIS_NAMES, MazeConfig, basis_label, maze_truth, run_maze
+from plotting.curves import plot_learning_curves
+from plotting.style import COLORS, format_alpha, format_seeds, save_figure
 
 # Normalized step sizes (see run_maze), the best of the maze step-size study; configs/maze_compare_bases.toml repeats them.
 DEFAULT_ALPHAS = {"polynomial": 4.75e-3, "fourier": 2.38e-2}
-ORDER_STYLES = ("-", "--", ":")  # one line style per order, lowest order first
 
 
-def plot_maze_comparison(errors: np.ndarray, bases: list[str], orders: list[int], alphas: dict[str, float],
-                         episodes: int, seeds: list[int]):
-    """Every curve on one chart: colour = basis, line style = order.
+def plot_maze_comparison(errors: np.ndarray, configs: list[MazeConfig], episodes: int, seeds: list[int]):
+    """Learning curves drawn exactly like the random walk's (``plot_learning_curves``).
 
-    ``errors[order, basis, seed, episode]``. The y-axis is logarithmic: every curve starts at the
-    error of w = 0 and they end an order of magnitude apart, which a linear axis squashes together.
+    ``errors[config, seed, episode]``, one row per config in any order. Lines are drawn basis first,
+    then by order, as in the random-walk figures, so each (basis, order) gets the same colour there and here.
     """
-    fig, ax = plt.subplots(figsize=(8.5, 5.4), facecolor=SURFACE)
-    x = np.arange(1, episodes + 1)
-    lowest, highest = np.inf, 0.0
-    for p, style in enumerate(ORDER_STYLES[: len(orders)]):
-        for k in range(len(bases)):
-            mean, half = mean_and_ci(errors[p, k])
-            ax.fill_between(x, mean - half, mean + half, color=COLORS[k], alpha=0.15, linewidth=0)
-            ax.plot(x, mean, color=COLORS[k], linestyle=style, linewidth=1.8)
-            lowest, highest = min(lowest, np.nanmin(mean)), max(highest, np.nanmax(mean))
-    ax.set_xlim(1, episodes)
-    ax.set_yscale("log")
-    # Range set by the mean curves: on a log axis, a band reaching towards 0 would otherwise stretch it.
-    ax.set_ylim(lowest / 1.25, highest * 1.25)
-    ax.yaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    ax.yaxis.set_minor_locator(NullLocator())
-    ax.set_xlabel("Episode", color=INK_SECONDARY)
-    ax.set_ylabel(RVE_LABEL + " (log scale)", color=INK_SECONDARY)
-    style_axes(ax)
-    add_titles(ax, "Dyna Maze, random policy: semi-gradient TD(0), Fourier vs polynomial bases",
-               f"γ = {GAMMA} · step size α / E_μ[xᵀx] · {episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI")
-
-    # Two small legends instead of one entry per curve: colour names the basis, style names the order.
-    colour_key = [Line2D([], [], color=COLORS[k], linewidth=2, label=f"{BASIS_NAMES[b]} (α = {alphas[b]:g})")
-                  for k, b in enumerate(bases)]
-    order_key = [Line2D([], [], color=INK_SECONDARY, linestyle=style, linewidth=1.8,
-                        label=f"Order {order} ({(order + 1) ** 2} features)")
-                 for order, style in zip(orders, ORDER_STYLES)]
-    style_legend(fig.legend(handles=colour_key, frameon=False, loc="lower left", bbox_to_anchor=(0.06, 0.0), fontsize=9))
-    style_legend(fig.legend(handles=order_key, frameon=False, loc="lower right", bbox_to_anchor=(0.98, 0.0), fontsize=9))
-    fig.tight_layout(rect=(0, 0.16, 1, 1))
-    return fig, ax
+    bases = list(dict.fromkeys(c.basis for c in configs))
+    lines = sorted(range(len(configs)), key=lambda i: (bases.index(configs[i].basis), configs[i].order))
+    labels = [basis_label(configs[i].basis, configs[i].order) for i in lines]
+    alphas = {c.basis: c.alpha for c in configs}
+    step_sizes = ", ".join(f"{format_alpha(alphas[b])} {BASIS_NAMES[b]}" for b in bases)  # normalized, see run_maze
+    subtitle = f"α = {step_sizes} · {episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI"
+    return plot_learning_curves(errors[lines], labels, "Dyna Maze, semi-gradient TD(0): Fourier vs polynomial bases",
+                                subtitle)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Dyna Maze: semi-gradient TD(0) with Fourier and polynomial bases.")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
     parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20],
-                        help=f"basis orders, one line style each, up to {len(ORDER_STYLES)} (default: %(default)s)")
+                        help="basis orders (default: %(default)s)")
     for basis, alpha in DEFAULT_ALPHAS.items():
         parser.add_argument(f"--alpha-{basis}", type=float, default=alpha,
                             help=f"normalized step size for the {BASIS_NAMES[basis]} basis; the agent uses "
                                  f"alpha / E_mu[x.x] (default: %(default)s)")
     add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=1000, out_dir="results/maze_compare_bases")
     args = parse_args(parser, argv, "maze_compare_bases.toml")
-    if len(args.orders) > len(ORDER_STYLES):
-        parser.error(f"at most {len(ORDER_STYLES)} orders, so each gets its own line style")
+    if len(args.bases) * len(args.orders) > len(COLORS):
+        parser.error(f"at most {len(COLORS)} (basis, order) lines, so each gets its own colour")
 
     bases = args.bases
     orders = sorted(args.orders)
@@ -101,8 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     for c, e in zip(configs, errors):
         print(f"{c.basis:<12} {c.order:>5}  {c.alpha:<8.3g}  {e[:, -tail:].mean():.4f}")
 
-    grid = errors.reshape(len(orders), len(bases), len(seeds), args.episodes)
-    save_figure(plot_maze_comparison(grid, bases, orders, alphas, args.episodes, seeds)[0],
+    save_figure(plot_maze_comparison(errors, configs, args.episodes, seeds)[0],
                 args.out_dir / "learning_curves.png")
     print(f"Saved errors.npz, manifest.json and learning_curves.png to {args.out_dir}")
     return 0

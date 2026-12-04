@@ -85,12 +85,13 @@ def test_maze_script_writes_results_and_plot(tmp_path):
 
 
 def test_maze_step_size_study_writes_results_and_plots(tmp_path):
-    args = ["--order", "2", "--alpha-min", "1e-3", "--alpha-max", "1e-1", "--alphas-per-decade", "1",
+    args = ["--orders", "1", "2", "--alpha-min", "1e-3", "--alpha-max", "1e-1", "--alphas-per-decade", "1",
             "--seeds", "2", "--episodes", "5", "--workers", "2", "--out-dir", str(tmp_path)]
     assert maze_step_size_study.main(args) == 0
     saved = np.load(tmp_path / "results.npz")
-    assert saved["auc"].shape == saved["final"].shape == (2, 3, 2)  # bases x alphas x seeds
-    assert list(saved["bases"]) == ["polynomial", "fourier"] and int(saved["order"]) == 2
+    assert saved["auc"].shape == saved["final"].shape == (4, 3, 2)  # (basis, order) lines x alphas x seeds
+    assert list(saved["bases"]) == ["polynomial", "polynomial", "fourier", "fourier"]
+    assert list(saved["orders"]) == [1, 2, 1, 2]
     np.testing.assert_array_equal(saved["seeds"], [0, 1])  # tuning seeds
     for name in ("step_size_auc.png", "step_size_final.png"):
         assert (tmp_path / name).stat().st_size > 0

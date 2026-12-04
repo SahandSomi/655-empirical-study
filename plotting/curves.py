@@ -41,12 +41,11 @@ def plot_learning_curves(errors: np.ndarray, labels: list[str], title: str, subt
 
 def plot_sensitivity(values: np.ndarray, alphas: np.ndarray, labels: list[str], ylabel: str,
                      subtitle: str, initial_error: float, title: str = "Gradient MC step-size sensitivity",
-                     xlabel: str = r"Step size $\alpha$ (log scale)", legend_loc: str = "upper right"):
+                     xlabel: str = r"Step size $\alpha$ (log scale)"):
     """One line per label: mean over seeds against alpha (log x), 95% CI band, best alpha marked.
 
     ``values[line, alpha, seed]``. The y-axis stops a little above the error of w = 0, so a step size
-    that makes learning diverge leaves the top of the plot instead of squashing the rest.
-    ``legend_loc="below"`` puts the legend in a strip under the plot. Returns ``(fig, ax)``.
+    that makes learning diverge leaves the top of the plot instead of squashing the rest. Returns ``(fig, ax)``.
     """
     fig, ax = plt.subplots(figsize=(7.5, 4.8), facecolor=SURFACE)
     for k, label in enumerate(labels):
@@ -64,15 +63,9 @@ def plot_sensitivity(values: np.ndarray, alphas: np.ndarray, labels: list[str], 
     ax.set_ylim(0, 1.1 * initial_error)
     ax.set_xlabel(xlabel, color=INK_SECONDARY)
     ax.set_ylabel(ylabel, color=INK_SECONDARY)
-    note = "Dots mark each line's best step size."
-    if legend_loc == "below":
-        legend = fig.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.04), ncol=2)
-        fig.text(0.02, 0.01, note, color=INK_SECONDARY, fontsize=8)
-    else:
-        legend = ax.legend(frameon=False, loc=legend_loc)
-        ax.text(0.0, -0.17, note, transform=ax.transAxes, color=INK_SECONDARY, fontsize=8)
-    style_legend(legend)
+    style_legend(ax.legend(frameon=False, loc="upper right"))
+    ax.text(0.0, -0.17, "Dots mark each line's best step size.", transform=ax.transAxes, color=INK_SECONDARY, fontsize=8)
     style_axes(ax)
     add_titles(ax, title, subtitle)
-    fig.tight_layout(rect=(0, 0.14, 1, 1) if legend_loc == "below" else (0, 0, 1, 1))
+    fig.tight_layout()
     return fig, ax

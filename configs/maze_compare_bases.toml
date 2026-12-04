@@ -4,7 +4,7 @@
 # These defaults are 3 orders x 2 bases x 30 seeds = 180 runs (about 6 minutes on 6 processes).
 
 bases = ["polynomial", "fourier"]
-orders = [5, 10, 20]       # one line style per order (up to 3); 2D bases have (order + 1)^2 features: 36, 121, 441
+orders = [5, 10, 20]       # one colour per (basis, order) line, as in the random walk; 2D bases have (order + 1)^2 features: 36, 121, 441
 
 # Normalized step sizes: the agent uses alpha / E_mu[x.x] (Sutton & Barto, Eq. 9.19), so one value
 # suits every order. Each is the best mean sqrt(VE) over all episodes in the maze step-size study

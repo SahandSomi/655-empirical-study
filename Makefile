@@ -11,7 +11,7 @@
 #   make compare-bases-tuned    the same at each basis's best step size from step-size-study (about 2.5 min)
 #   make step-size-study        every basis and order x 31 step sizes, tuning seeds 0-29 (about 1 h 50 min)
 #   make maze-compare-bases     maze: TD(0), Fourier vs polynomial, evaluation seeds 1000-1029 (about 6 min)
-#   make maze-step-size-study   maze: TD(0), both bases x 41 step sizes, tuning seeds 0-29 (about 1 h 40 min)
+#   make maze-step-size-study   maze: TD(0), both bases x orders 5/10/20 x 41 step sizes, tuning seeds 0-29
 # Groups
 #   make quick                  every experiment with tiny settings into results/quick/ (about 1 min)
 #   make fast                   test + every experiment except the two step-size studies + figures (about 15 min)
@@ -95,7 +95,7 @@ quick:
 	$(PYTHON) -m experiments.compare_bases $(QUICK) --orders 3 5 --out-dir $(QUICK_OUT)/compare_bases
 	$(PYTHON) -m experiments.step_size_study $(QUICK) --orders 3 --alpha-min 1e-4 --alpha-max 1e-3 --alphas-per-decade 2 --out-dir $(QUICK_OUT)/step_size_study
 	$(PYTHON) -m experiments.maze_compare_bases $(QUICK) --orders 2 3 --out-dir $(QUICK_OUT)/maze_compare_bases
-	$(PYTHON) -m experiments.maze_step_size_study $(QUICK) --order 3 --alpha-min 1e-3 --alpha-max 1e-1 --alphas-per-decade 1 --out-dir $(QUICK_OUT)/maze_step_size_study
+	$(PYTHON) -m experiments.maze_step_size_study $(QUICK) --orders 3 --alpha-min 1e-3 --alpha-max 1e-1 --alphas-per-decade 1 --out-dir $(QUICK_OUT)/maze_step_size_study
 	$(PYTHON) -m experiments.make_figures --compare-bases $(QUICK_OUT)/compare_bases/errors.npz --compare-bases-tuned $(QUICK_OUT)/compare_bases/errors.npz --step-size-study $(QUICK_OUT)/step_size_study/results.npz --maze $(QUICK_OUT)/maze_compare_bases/errors.npz --maze-step-size $(QUICK_OUT)/maze_step_size_study/results.npz --out-dir $(QUICK_OUT)/report_figures
 
 fast: test true-values compare-bases compare-bases-tuned maze-compare-bases figures

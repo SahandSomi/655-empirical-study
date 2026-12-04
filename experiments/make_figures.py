@@ -15,7 +15,7 @@ from env.plot_random_walk import plot_true_values
 from experiments.compare_bases import plot_comparison
 from experiments.maze_compare_bases import plot_maze_comparison
 from experiments.maze_step_size_study import plot_maze_sensitivity
-from experiments.runs import WalkConfig
+from experiments.runs import MazeConfig, WalkConfig
 from experiments.step_size_study import plot_walk_sensitivity
 from plotting.style import save_figure
 
@@ -58,22 +58,18 @@ def maze_true_value(out_dir: Path) -> None:
 
 def maze_learning_curves(npz_path: Path, out_dir: Path) -> None:
     data = np.load(npz_path)
-    errors = data["errors"]  # (config, seed, episode), configs ordered (order, basis)
-    orders = list(dict.fromkeys(int(o) for o in data["orders"]))
-    n_bases = len(errors) // len(orders)
-    bases = [str(b) for b in data["bases"][:n_bases]]
-    alphas = {b: float(a) for b, a in zip(bases, data["alphas"][:n_bases])}
-    episodes, n_seeds = int(data["episodes"]), errors.shape[1]
-    grid = errors.reshape(len(orders), n_bases, n_seeds, episodes)
-    fig, _ = plot_maze_comparison(grid, bases, orders, alphas, episodes, data["seeds"])
+    configs = [MazeConfig(str(b), int(o), float(a)) for b, o, a in zip(data["bases"], data["orders"], data["alphas"])]
+    fig, _ = plot_maze_comparison(data["errors"], configs, int(data["episodes"]), data["seeds"])
     save(fig, out_dir / "maze_learning_curves.pdf")
 
 
 def maze_step_size(npz_path: Path, out_dir: Path) -> None:
     data = np.load(npz_path)
     bases = [str(b) for b in data["bases"]]
+    # Older results hold one "order" for every basis; newer ones hold "orders", one per line.
+    orders = [int(o) for o in data["orders"]] if "orders" in data else [int(data["order"])] * len(bases)
     results = {"auc": data["auc"], "final": data["final"]}
-    figs = plot_maze_sensitivity(results, data["alphas"], bases, int(data["order"]), int(data["episodes"]), data["seeds"])
+    figs = plot_maze_sensitivity(results, data["alphas"], list(zip(bases, orders)), int(data["episodes"]), data["seeds"])
     for metric, fig in figs.items():
         save(fig, out_dir / f"maze_step_size_{metric}.pdf")
 

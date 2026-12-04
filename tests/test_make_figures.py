@@ -10,7 +10,7 @@ def test_make_figures_draws_pdfs_and_skips_missing_results(tmp_path, capsys):
     assert maze_compare_bases.main(["--orders", "1", "--seeds", "2", "--episodes", "3", "--workers", "2",
                                "--out-dir", str(curves)]) == 0
     step = tmp_path / "maze_step"
-    assert maze_step_size_study.main(["--order", "1", "--alpha-min", "1e-3", "--alpha-max", "1e-2",
+    assert maze_step_size_study.main(["--orders", "1", "--alpha-min", "1e-3", "--alpha-max", "1e-2",
                                       "--alphas-per-decade", "1", "--seeds", "2", "--episodes", "3",
                                       "--workers", "2", "--out-dir", str(step)]) == 0
 

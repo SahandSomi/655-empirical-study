@@ -19,7 +19,7 @@ configs/                      every setting, as TOML files (edit these)
   compare_bases_tuned.toml    the same at each basis's best step size from the step-size study
   step_size_study.toml        step sizes for every basis and order (experiments.step_size_study)
   maze_compare_bases.toml     maze: TD(0), Fourier vs polynomial (experiments.maze_compare_bases)
-  maze_step_size_study.toml   maze: step sizes at one order (experiments.maze_step_size_study)
+  maze_step_size_study.toml   maze: step sizes for every basis and order (experiments.maze_step_size_study)
 env/
   random_walk.py              RandomWalk, transition_model(), true_values(), state_distribution()
   plot_random_walk.py         plots the true value function
@@ -47,7 +47,7 @@ experiments/
   compare_bases.py            Fourier vs polynomial bases (Figure 9.5)
   step_size_study.py          every basis and order over a log-spaced grid of step sizes
   maze_compare_bases.py       maze: semi-gradient TD(0), Fourier vs polynomial 2D bases
-  maze_step_size_study.py     maze: TD(0) with both bases over a log-spaced grid of step sizes, one order
+  maze_step_size_study.py     maze: TD(0) with every basis and order over a log-spaced grid of step sizes
   make_figures.py             redraws the report's figures as PDFs from saved results
 report/
   report.tex                  the write-up (LaTeX)
@@ -96,7 +96,7 @@ columns follow the [seed policy](#seeds-and-reproducibility).
 | `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | the same at each basis's best α from step-size-study (1.995×10⁻⁴ polynomial, 7.943×10⁻⁵ Fourier) | 1000–1029 | `results/compare_bases_tuned/` | ~2.5 min |
 | `make step-size-study` | `python -m experiments.step_size_study` | every basis and order × 31 log-spaced α from 10⁻⁶ to 10⁻³ | 0–29 | `results/step_size_study/` | ~1 h 50 min |
 | `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze: semi-gradient TD(0), Fourier vs polynomial, orders 5/10/20 | 1000–1029 | `results/maze_compare_bases/` | ~6 min |
-| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze: TD(0) × both bases at order 20 × 41 log-spaced α | 0–29 | `results/maze_step_size_study/` | ~1 h 40 min |
+| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze: TD(0) × both bases × orders 5/10/20 × 41 log-spaced α | 0–29 | `results/maze_step_size_study/` | > 1 h 40 min (order 20 alone) |
 
 Groups of targets:
 
@@ -474,9 +474,9 @@ features): 30 seeds (evaluation seeds 1000–1029), 1000 episodes and 180 runs, 
 
 **Outputs** go to `results/maze_compare_bases/`:
 - `errors.npz`: shape (config, seed, episode), configs ordered (order, basis), with `bases`, `orders`, `alphas`, `seeds` and `episodes`.
-- `learning_curves.png`: every curve on one chart. Colour is the basis, line style the order
-  (solid 5, dashed 10, dotted 20), so up to 3 orders. The y-axis is logarithmic, because the
-  curves start together at the error of w = 0 and end about ten times apart.
+- `learning_curves.png`: every curve on one chart, one colour per (basis, order) line, the same
+  colours the random-walk figures use for that basis and order, drawn exactly like the random-walk
+  learning curves (linear y-axis, legend in the top right).
 
 Final √VE, the mean over the last 100 episodes and 30 seeds (1000–1029); 95% CI half-widths are at most 0.0002:
 
@@ -499,22 +499,24 @@ Final √VE, the mean over the last 100 episodes and 30 seeds (1000–1029); 95%
   improves on the last, and polynomial order 20 ends below Fourier order 5. Order 5 is too coarse
   for the sharp rise in v_π next to G.
 
-### Maze step-size study (order 20)
+### Maze step-size study
 
 ```powershell
 python -m experiments.maze_step_size_study
 ```
 
-This runs TD(0) with both bases at order 20 (441 features) over 41 normalized step sizes,
-3×10⁻⁵ to 0.3 at 10 per decade. Each gets 30 seeds and 1000 episodes: 2,460 runs, about
-1 h 40 min on 6 processes. It records the same two summaries as the random-walk study (auc and
-final). The settings are in `configs/maze_step_size_study.toml`. Options: `--bases`, `--order`,
+This runs TD(0) with both bases at each order in `orders` (default 5, 10 and 20; (order + 1)² features)
+over 41 normalized step sizes, 3×10⁻⁵ to 0.3 at 10 per decade, 30 seeds each. Order 20 alone
+(2,460 runs at 1000 episodes) took about 1 h 40 min on 6 processes. It records the same two summaries as the random-walk study (auc and
+final). The settings are in `configs/maze_step_size_study.toml`. Options: `--bases`, `--orders`,
 `--alpha-min`, `--alpha-max`, `--alphas-per-decade`, `--seeds`, `--seed-start`, `--episodes`, `--workers` and
 `--out-dir`.
 
 Outputs go to `results/maze_step_size_study/`:
-- `results.npz` holds `auc` and `final` with shape (basis, α, seed), along with `alphas`, `bases`, `order`, `seeds` and `episodes`.
-- `step_size_auc.png` and `step_size_final.png` plot one line per basis, with the legend below the plot.
+- `results.npz` holds `auc` and `final` with shape (line, α, seed), along with `alphas`, `bases`, `orders`, `seeds` and `episodes`; line k is basis `bases[k]` at order `orders[k]`.
+- `step_size_auc.png` and `step_size_final.png` plot one line per (basis, order), drawn exactly like the random-walk step-size plots.
+
+Results at order 20:
 
 | basis | best α (auc) | mean √VE | best α (final) | final √VE | diverges from |
 |---|---|---|---|---|---|
