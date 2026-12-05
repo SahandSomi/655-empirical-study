@@ -34,7 +34,7 @@
     "out_dir": "results/compare_bases",
     "seed_start": 1000,
     "seeds": 30,
-    "workers": 6
+    "workers": 62
   },
   "seeds": [
     1000,
@@ -119,20 +119,20 @@
     }
   },
   "git": {
-    "commit": "039bad62617c33db3d4b18699c04128d95727953",
+    "commit": "47f607df4a2dd24f8dcba30cfa1daa13914d060c",
     "dirty": true
   },
   "environment": {
-    "python": "3.11.9",
-    "numpy": "1.26.4",
-    "matplotlib": "3.10.8",
-    "platform": "Windows-10-10.0.26300-SP0",
-    "cpu_count": 8,
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "cpu_count": 64,
     "command": "compare_bases.py"
   },
   "timing": {
-    "started_at": "2026-12-04T15:08:16-06:00",
-    "finished_at": "2026-12-04T15:11:21-06:00",
-    "seconds": 184.969
+    "started_at": "2026-12-04T20:06:34-06:00",
+    "finished_at": "2026-12-04T20:06:47-06:00",
+    "seconds": 12.71
   }
 }

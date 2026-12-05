@@ -3,12 +3,12 @@
   "results_file": "results.npz",
   "arrays": {
     "auc": [
-      6,
+      2,
       41,
       30
     ],
     "final": [
-      6,
+      2,
       41,
       30
     ],
@@ -16,10 +16,10 @@
       41
     ],
     "bases": [
-      6
+      2
     ],
     "orders": [
-      6
+      2
     ],
     "seeds": [
       30
@@ -27,18 +27,16 @@
     "episodes": []
   },
   "settings": {
-    "alpha_max": 0.3,
-    "alpha_min": 3e-05,
+    "alpha_max": 0.01,
+    "alpha_min": 1e-06,
     "alphas_per_decade": 10,
     "bases": [
       "polynomial",
       "fourier"
     ],
     "config": "configs/maze_step_size_study.toml",
-    "episodes": 5000,
+    "episodes": 1000,
     "orders": [
-      5,
-      10,
       20
     ],
     "out_dir": "results/maze_step_size_study",
@@ -129,7 +127,7 @@
     }
   },
   "git": {
-    "commit": "2ea4605de2d8be54f73590e83b13778f71a6fa00",
+    "commit": "47f607df4a2dd24f8dcba30cfa1daa13914d060c",
     "dirty": true
   },
   "environment": {
@@ -141,8 +139,8 @@
     "command": "maze_step_size_study.py"
   },
   "timing": {
-    "started_at": "2026-12-04T12:26:48-06:00",
-    "finished_at": "2026-12-04T14:27:37-06:00",
-    "seconds": 7249.517
+    "started_at": "2026-12-04T19:53:29-06:00",
+    "finished_at": "2026-12-04T20:01:56-06:00",
+    "seconds": 506.476
   }
 }

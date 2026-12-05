@@ -3,12 +3,12 @@
   "results_file": "results.npz",
   "arrays": {
     "auc": [
-      6,
+      2,
       31,
       30
     ],
     "final": [
-      6,
+      2,
       31,
       30
     ],
@@ -16,10 +16,10 @@
       31
     ],
     "bases": [
-      6
+      2
     ],
     "orders": [
-      6
+      2
     ],
     "seeds": [
       30
@@ -37,8 +37,6 @@
     "config": "configs/step_size_study.toml",
     "episodes": 5000,
     "orders": [
-      5,
-      10,
       20
     ],
     "out_dir": "results/step_size_study",
@@ -129,7 +127,7 @@
     }
   },
   "git": {
-    "commit": "2ea4605de2d8be54f73590e83b13778f71a6fa00",
+    "commit": "47f607df4a2dd24f8dcba30cfa1daa13914d060c",
     "dirty": true
   },
   "environment": {
@@ -141,8 +139,8 @@
     "command": "step_size_study.py"
   },
   "timing": {
-    "started_at": "2026-12-04T14:43:54-06:00",
-    "finished_at": "2026-12-04T14:50:17-06:00",
-    "seconds": 382.709
+    "started_at": "2026-12-04T20:04:01-06:00",
+    "finished_at": "2026-12-04T20:06:12-06:00",
+    "seconds": 130.966
   }
 }

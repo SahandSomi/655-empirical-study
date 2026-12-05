@@ -9,12 +9,12 @@ orders = [5, 10, 20]       # one colour per (basis, order) line, as in the rando
 # Plain step sizes, one per basis, used at every order: the best AUC of each basis at order 20 in the
 # maze step-size study (configs/maze_step_size_study.toml, tuning seeds 0-29).
 # TODO: replace these placeholders with the "best alpha (auc)" values that study prints.
-alpha_polynomial = 6e-4
-alpha_fourier = 3e-5
+alpha_polynomial = 1e-3
+alpha_fourier = 7.94e-5
 
 seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
 seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
-episodes = 5000            # episodes per run (about 870 steps each under the random policy)
+episodes = 1000            # episodes per run (about 870 steps each under the random policy)
 
 # workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/maze_compare_bases"
