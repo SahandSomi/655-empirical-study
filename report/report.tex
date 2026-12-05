@@ -69,12 +69,13 @@ curves of one basis never differed by more than 0.006 (Fourier) or 0.016 (polyno
 
 \head{Result discussion} The results reproduce Figure~9.5: as in the book, the Fourier bases learned
 faster than the polynomial bases despite a step size half as large, and the order mattered little
-within either basis. The gap does not appear to reflect representational capacity, since a
-$\mu$-weighted least-squares fit of $v_\pi$ attains $\rve < 0.01$ for every basis and order. A
-plausible, untested explanation is conditioning: with $D = \mathrm{diag}(\mu)$, the condition number of
-$X^\top D X$ is about 10 for Fourier but $2.5 \times 10^{7}$ for polynomial order 5, because powers of
-$\tilde s$ are nearly collinear, and gradient descent progresses slowly along directions with small
-eigenvalues. The step-size study at order 20, followed by a rerun at the selected step sizes, preserved
+within either basis. Both bases are smooth functions of $\tilde s$ with enough terms to approximate the
+smooth curve of $v_\pi$ (Figure~\ref{fig:rw-true}) closely, so the higher polynomial error after 5000
+episodes more plausibly reflects slower learning than a limited representation. A plausible, untested explanation is
+conditioning: powers of $\tilde s$ are nearly identical in shape, and high powers are close to zero over
+most of the corridor, so the error surface forms a long, narrow valley, along which a step size small
+enough to remain stable makes slow progress. Cosine features of different frequencies differ in shape,
+so the Fourier bases avoid this. The step-size study at order 20, followed by a rerun at the selected step sizes, preserved
 this ranking at every episode (Appendix~\ref{app:step-size-walk}).
 
 \section*{Part 2: Extension: Semi-Gradient TD(0) on a Maze}
@@ -118,14 +119,12 @@ last two blocks of 100 episodes.
 
 \head{Result discussion} The results support the hypothesis at orders 10 and 20 and only partly at order
 5. A higher order lowered the error of both bases, as expected. At orders 10 and 20 both bases have more
-features than the maze has states and the TD fixed point has $\rve \approx 0$,
-so the remaining polynomial error reflects slow convergence rather than limited representation. At
-order 5 the polynomial error was 17 times its fixed-point value (0.0007) and the Fourier error 1.7 times
-its value (0.0064), consistent with the conditioning argument of Part~1: the condition number of
-$X^\top D X$ at order 5 is about $10^{4}$ for Fourier but $10^{15}$ for polynomial. The slow Fourier
-start at order 5 is plausibly a cost of tuning at order 20: the average squared feature norm, which
-scales each update, is about 21 at order 5 against 246 at order 20, so the same step size produces
-updates about twelve times smaller. The higher final error of Fourier order 20 than order 10 was not
+features than the maze has states, enough in principle to represent $v_\pi$ exactly, so the remaining
+polynomial error reflects slow convergence rather than limited representation. This is consistent with
+the conditioning argument of Part~1, since products of powers of two coordinates are as nearly
+identical in shape as powers of one. The slow Fourier start at order 5 is plausibly a cost of tuning at
+order 20: a feature vector with fewer features has a smaller squared length, which scales each update,
+so the same step size produces smaller updates at order 5. The higher final error of Fourier order 20 than order 10 was not
 investigated; the persistent fluctuation of a constant step size, which grows with the squared feature
 norm, is a plausible cause. The conclusions are limited to one maze, one policy and 1000 episodes.
 
@@ -286,13 +285,13 @@ order 20, the largest squared feature norm is the number of features, 441, for b
 polynomial feature equals 1 at the cell whose scaled coordinates are both 1, and every Fourier feature
 equals $\pm 1$ at each of the three free corner cells, whose scaled coordinates are 0 or 1. The critical value of 2 is therefore reached
 near $\alpha \approx 2/441 \approx 4.5 \times 10^{-3}$ for both bases. The bases differ in their typical
-squared norm under $\mu$, about 246 for Fourier but 4.8 for polynomial, so the Fourier basis needs a
-much smaller step size to make updates of a given size in typical states. This threshold is
+squared norm: cosine features stay large across the grid, whereas powers of coordinates below 1 are
+small except near the far corner, so the Fourier basis needs a much smaller step size to make updates of
+a given size in typical states. This threshold is
 approximate, because a TD update also changes the estimates of other states. It agrees with the
-divergence of every Fourier run from $5.0 \times 10^{-3}$, the first grid value above it; at that step
-size the three Fourier corner cells carry 9.6\% of $\mu$, and $\alpha\,\|\x(s)\|^2 > 1$ in every state.
-For the polynomial basis, only one cell, with $\mu(s) = 0.0014$, has a squared norm above 90, which may
-explain why its divergence began at a larger step size.
+divergence of every Fourier run from $5.0 \times 10^{-3}$, the first grid value above it. For the
+polynomial basis, only one rarely visited cell reaches the largest norm, and the norm falls quickly in
+the neighbouring cells, which may explain why its divergence began at a larger step size.
 
 \begin{figure}[p]
   \centering
