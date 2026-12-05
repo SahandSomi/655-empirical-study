@@ -5,7 +5,8 @@ Linear value prediction with polynomial and Fourier features on two tasks from S
 - **Part 1, reproduction:** gradient Monte Carlo on the **1000-state random walk** (Example 9.1),
   reproducing Figure 9.5.
 - **Part 2, extension:** semi-gradient TD(0) on the **maze** of Example 8.1 under the equiprobable
-  random policy, with two-dimensional bases.
+  random policy, with two-dimensional bases and the step size of each basis and order selected by a
+  step-size study.
 
 True values come from dynamic programming. Runs over seeds, step sizes and feature maps are run in
 parallel processes. The write-up is `report/report.tex`. All results are saved in `results/` and
@@ -136,17 +137,18 @@ tuned α = 1.89×10⁻⁴ and 7.54×10⁻⁵:
 polynomial order (mean 0.162–0.166) and 7.9×10⁻⁵ for every Fourier order (0.100–0.103).
 
 **Maze, semi-gradient TD(0)** (seeds 1000–1029; normalized α, the agent uses α / E_μ[xᵀx]).
-Part 2 uses α = 4.75×10⁻³ polynomial and 2.38×10⁻² Fourier at every order; the tuned run uses
-each basis and order's best α from the step-size study:
+The Part 2 comparison (`make maze-compare-bases-tuned`) uses the best α of each basis and order from
+the maze step-size study. The comparison reported in the appendix (`make maze-compare-bases`) uses one
+α per basis from an earlier order-20 pilot: 4.75×10⁻³ polynomial and 2.38×10⁻² Fourier.
 
-| basis | order | final, Part 2 α | tuned α | final, tuned α |
+| basis | order | Part 2 α (tuned) | final, Part 2 | final, appendix (pilot α) |
 |---|---|---|---|---|
-| polynomial | 5 | 0.0120 | 5.99×10⁻⁴ | 0.0120 |
-| polynomial | 10 | 0.0075 | 1.89×10⁻³ | 0.0072 |
-| polynomial | 20 | 0.0047 | 3.00×10⁻³ | 0.0046 |
-| Fourier | 5 | 0.0067 | 1.50×10⁻² | 0.0065 |
-| Fourier | 10 | 0.0018 | 7.54×10⁻³ | 0.0010 |
-| Fourier | 20 | 0.0016 | 7.54×10⁻³ | 0.0009 |
+| polynomial | 5 | 5.99×10⁻⁴ | 0.0120 | 0.0120 |
+| polynomial | 10 | 1.89×10⁻³ | 0.0072 | 0.0075 |
+| polynomial | 20 | 3.00×10⁻³ | 0.0046 | 0.0047 |
+| Fourier | 5 | 1.50×10⁻² | 0.0065 | 0.0067 |
+| Fourier | 10 | 7.54×10⁻³ | 0.0010 | 0.0018 |
+| Fourier | 20 | 7.54×10⁻³ | 0.0009 | 0.0016 |
 
 **Maze step-size study** (seeds 0–29): best mean √VE 0.0123 / 0.0079 / 0.0054 for polynomial orders
 5 / 10 / 20 and 0.0069 / 0.0014 / 0.0013 for Fourier. Polynomial orders 10 and 20 diverge (every
