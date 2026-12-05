@@ -59,15 +59,13 @@ def _jsonable(value):
         if value.is_absolute() and value.resolve().is_relative_to(REPO_ROOT):
             value = value.resolve().relative_to(REPO_ROOT)  # repo-relative, so manifests don't depend on where the repo lives
         return value.as_posix()
-    if isinstance(value, np.generic):
-        return value.item()
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, list):
         return [_jsonable(v) for v in value]
     return value
 
 
 def build_manifest(experiment: str, results_file: str, arrays: dict, args: argparse.Namespace,
-                   seeds: list[int], clock: Clock | None = None) -> dict:
+                   seeds: list[int], clock: Clock) -> dict:
     return {
         "experiment": experiment,
         "results_file": results_file,
@@ -85,15 +83,15 @@ def build_manifest(experiment: str, results_file: str, arrays: dict, args: argpa
             "command": " ".join([Path(sys.argv[0]).name, *sys.argv[1:]]),
         },
         "timing": {
-            "started_at": clock.started_at if clock else None,
-            "finished_at": clock.finished_at if clock else None,
-            "seconds": round(clock.seconds, 3) if clock and clock.seconds is not None else None,
+            "started_at": clock.started_at,
+            "finished_at": clock.finished_at,
+            "seconds": round(clock.seconds, 3) if clock.seconds is not None else None,
         },
     }
 
 
 def save_results(out_dir: Path, results_file: str, arrays: dict, args: argparse.Namespace, *,
-                 experiment: str, seeds: list[int], clock: Clock | None = None) -> Path:
+                 experiment: str, seeds: list[int], clock: Clock) -> Path:
     """Write ``arrays`` to out_dir/results_file (.npz) and out_dir/manifest.json; return the manifest path."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

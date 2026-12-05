@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -47,8 +47,8 @@ class WalkConfig:
     """One random-walk setup: a feature map (by name and constructor arguments) and a step size."""
 
     features: str  # a key of features.FEATURES
-    params: dict = field(default_factory=dict)  # e.g. {"order": 5}
-    alpha: float = 1e-4
+    params: dict  # e.g. {"order": 5}
+    alpha: float
 
     def make_features(self) -> FeatureMap:
         return make_features(self.features, random_walk.N_STATES, **self.params)

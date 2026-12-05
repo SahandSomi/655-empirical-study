@@ -59,9 +59,11 @@ def main(argv: list[str] | None = None) -> int:
                       alphas=[c.alpha for c in configs], seeds=seeds, episodes=args.episodes),
                  args, experiment="compare_bases", seeds=seeds, clock=clock)
 
+    tail = max(1, args.episodes // 10)
+    print(f"Final sqrt(VE) is the mean over the last {tail} episodes and all seeds")
     print("basis        order  alpha     final sqrt(VE)   mean sqrt(VE) over episodes")
     for i, c in enumerate(configs):
-        print(f"{c.features:<12} {c.params['order']:>5}  {c.alpha:<8g}  {errors[i, :, -1].mean():.4f}           "
+        print(f"{c.features:<12} {c.params['order']:>5}  {c.alpha:<8g}  {errors[i, :, -tail:].mean():.4f}           "
               f"{errors[i].mean():.4f}")
 
     save_figure(plot_comparison(errors, configs, args.episodes, seeds)[0], args.out_dir / "learning_curves.png")

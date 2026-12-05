@@ -12,7 +12,8 @@ from experiments.runs import BASIS_NAMES, MazeConfig, basis_label, maze_truth, r
 from plotting.curves import plot_learning_curves
 from plotting.style import COLORS, format_alpha, format_seeds, save_figure, style_legend
 
-# Normalized step sizes (see run_maze), the best of the maze step-size study; configs/maze_compare_bases.toml repeats them.
+# Normalized step sizes (see run_maze), the best of a 1000-episode pilot of the maze step-size study at
+# order 20; configs/maze_compare_bases.toml repeats them.
 DEFAULT_ALPHAS = {"polynomial": 4.75e-3, "fourier": 2.38e-2}
 
 
@@ -51,7 +52,7 @@ def plot_maze_comparison(errors: np.ndarray, configs: list[MazeConfig], episodes
 
 def step_size_per_order(parser: argparse.ArgumentParser, value, orders: list[int], basis: str) -> dict[int, float]:
     """``{order: alpha}`` from one step size (every order) or a list with one per order (config or command line)."""
-    values = [float(v) for v in value] if isinstance(value, (list, tuple)) else [float(value)]
+    values = [float(v) for v in value] if isinstance(value, list) else [float(value)]
     if len(values) == 1:
         values *= len(orders)
     if len(values) != len(orders):
@@ -69,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
                             help=f"normalized step size for the {BASIS_NAMES[basis]} basis: one value for every "
                                  f"order, or one per order, in the order of --orders; the agent uses "
                                  f"alpha / E_mu[x.x] (default: %(default)s)")
-    add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=1000, out_dir="results/maze_compare_bases")
+    add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=5000, out_dir="results/maze_compare_bases")
     args = parse_args(parser, argv, "maze_compare_bases.toml")
     if len(args.bases) * len(args.orders) > len(COLORS):
         parser.error(f"at most {len(COLORS)} (basis, order) lines, so each gets its own colour")

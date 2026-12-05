@@ -97,7 +97,6 @@ class Maze:
     ``(next_state, reward, terminated)``.
     """
 
-    n_states = N_STATES
     start_state = state_of(START)
 
     def __init__(self, seed: int | None = None) -> None:
@@ -110,17 +109,12 @@ class Maze:
         self.state: int | None = None
         self.terminated = True
 
-    def reset(self, seed: int | None = None) -> int:
+    def reset(self) -> int:
         """Start a new episode at the start state and return the start state.
-
-        Args:
-            seed (int | None, optional): The random seed for reproducibility. Defaults to None.
 
         Returns:
             int: The start state.
         """
-        if seed is not None:
-            self.rng = np.random.default_rng(seed)
         self.state = self.start_state
         self.terminated = False
         return self.state

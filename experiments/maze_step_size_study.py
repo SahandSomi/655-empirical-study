@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--alpha-min", type=float, default=3e-5, help="smallest normalized step size (default: %(default)s)")
     parser.add_argument("--alpha-max", type=float, default=0.3, help="largest normalized step size (default: %(default)s)")
     parser.add_argument("--alphas-per-decade", type=int, default=10, help="grid points per factor of 10 (default: %(default)s)")
-    add_run_args(parser, seed_start=TUNING_SEED_START, episodes=1000, out_dir="results/maze_step_size_study")
+    add_run_args(parser, seed_start=TUNING_SEED_START, episodes=5000, out_dir="results/maze_step_size_study")
     args = parse_args(parser, argv, "maze_step_size_study.toml")
 
     lines = [(basis, order) for basis in args.bases for order in sorted(args.orders)]

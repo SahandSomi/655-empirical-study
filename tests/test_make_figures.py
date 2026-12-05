@@ -20,8 +20,13 @@ def test_make_figures_draws_pdfs_and_skips_missing_results(tmp_path, capsys):
                               "--step-size-study", str(tmp_path / "missing.npz"),
                               "--maze", str(curves / "errors.npz"),
                               "--maze-tuned", str(tmp_path / "missing.npz"),
-                              "--maze-step-size", str(step / "results.npz"), "--out-dir", str(out)]) == 0
+                              "--maze-step-size", str(step / "results.npz"), "--out-dir", str(out),
+                              "--png-dir", str(tmp_path / "png")]) == 0
     for name in ("random_walk_true_value.pdf", "maze_learning_curves.pdf", "maze_true_value.pdf", "maze_step_size_auc.pdf"):
         assert (out / name).stat().st_size > 0
+    # The same figures as PNGs: next to each results file, and the true values in --png-dir.
+    for png in (curves / "learning_curves.png", step / "step_size_auc.png",
+                tmp_path / "png" / "random_walk_true_value.png", tmp_path / "png" / "maze_true_value.png"):
+        assert png.stat().st_size > 0
     assert not (out / "learning_curves.pdf").exists()
     assert capsys.readouterr().out.count("Skipped") == 4

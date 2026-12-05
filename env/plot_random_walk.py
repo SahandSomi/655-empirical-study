@@ -15,12 +15,12 @@ from env.random_walk import N_STATES, STEP_RANGE, true_values
 from plotting.style import AXIS, INK_SECONDARY, SERIES, SURFACE, add_titles, save_figure, style_axes
 
 
-def plot_true_values(values: np.ndarray, start_state: int | None = None) -> tuple[plt.Figure, plt.Axes]:
+def plot_true_values(values: np.ndarray, start_state: int) -> tuple[plt.Figure, plt.Axes]:
     """Plot the true state values for the random walk.
 
     Args:
         values (np.ndarray): True state values including terminal states.
-        start_state (int | None, optional): The starting state to highlight. Defaults to None.
+        start_state (int): The start state, marked with a dashed line.
 
     Returns:
         tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]: The figure and axes objects containing the plot.
@@ -31,17 +31,15 @@ def plot_true_values(values: np.ndarray, start_state: int | None = None) -> tupl
     fig, ax = plt.subplots(figsize=(7.5, 4.5), facecolor=SURFACE)
 
     ax.axhline(0.0, color=AXIS, linewidth=0.8, zorder=1)
-    if start_state is not None:
-        ax.axvline(start_state, color=AXIS, linewidth=0.8, linestyle="--", zorder=1)
-        ax.annotate(f"start state {start_state}", xy=(start_state, -0.92), xytext=(6, 0),
-                    textcoords="offset points", color=INK_SECONDARY, fontsize=9)
+    ax.axvline(start_state, color=AXIS, linewidth=0.8, linestyle="--", zorder=1)
+    ax.annotate(f"start state {start_state}", xy=(start_state, -0.92), xytext=(6, 0),
+                textcoords="offset points", color=INK_SECONDARY, fontsize=9)
 
     ax.plot(states, values[1:-1], color=SERIES, linewidth=2, zorder=2)
 
     ax.set_xlim(1, n_states)
     ax.set_ylim(-1, 1)
-    if n_states == N_STATES:
-        ax.set_xticks([1, 200, 400, 600, 800, 1000])
+    ax.set_xticks([1, 200, 400, 600, 800, 1000])
     ax.set_xlabel("State", color=INK_SECONDARY)
     ax.set_ylabel("Value scale", color=INK_SECONDARY)
     style_axes(ax)

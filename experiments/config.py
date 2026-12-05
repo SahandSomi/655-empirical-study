@@ -63,6 +63,6 @@ def parse_args(parser: argparse.ArgumentParser, argv: list[str] | None, default_
     args = parser.parse_args(argv)
     for key in ("seeds", "seed_start", "episodes", "workers"):  # config values skip argparse's type checks
         minimum = 0 if key == "seed_start" else 1
-        if key in vars(args) and not (isinstance(getattr(args, key), int) and getattr(args, key) >= minimum):
+        if not (isinstance(getattr(args, key), int) and getattr(args, key) >= minimum):
             parser.error(f"{key} must be an integer >= {minimum}, got {getattr(args, key)!r}")
     return args

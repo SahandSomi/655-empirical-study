@@ -16,3 +16,12 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Scratch outputs (the real results in results/ are committed so figures can be redrawn)
+results/quick/
+results/figures/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out

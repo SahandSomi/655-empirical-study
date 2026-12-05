@@ -42,13 +42,15 @@ def style_legend(legend) -> None:
         text.set_color(INK)
 
 
-def save_figure(fig, path: Path, show: bool = False, **kwargs) -> None:
-    """Save ``fig`` on the chart surface colour (150 dpi unless overridden), optionally show it, then close it."""
+def save_figure(fig, path: Path, show: bool = False, close: bool = True, **kwargs) -> None:
+    """Save ``fig`` on the chart surface colour (150 dpi unless overridden), optionally show it, then close it
+    (``close=False`` keeps it open, to save it again in another format)."""
     kwargs.setdefault("dpi", 150)
     fig.savefig(path, facecolor=SURFACE, **kwargs)
     if show:
         plt.show()
-    plt.close(fig)
+    if close:
+        plt.close(fig)
 
 
 def format_alpha(alpha: float) -> str:

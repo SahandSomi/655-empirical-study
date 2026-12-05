@@ -3,7 +3,7 @@
 # Command-line options override these values, e.g. --orders 5 10.
 # These defaults are the book's settings (180 runs, about 2 minutes on 6 processes).
 
-orders = [5, 10, 20]       # basis orders; each is run for both bases (up to 7)
+orders = [5, 10, 20]       # basis orders; each is run for both bases (at most 3 orders, one colour per line)
 alpha_polynomial = 1e-4    # step size for the polynomial bases
 alpha_fourier = 5e-5       # step size for the Fourier bases
 seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1

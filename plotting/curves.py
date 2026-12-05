@@ -10,11 +10,11 @@ from plotting.style import COLORS, INK_SECONDARY, SURFACE, add_titles, format_al
 RVE_LABEL = r"RMS value error $\sqrt{\overline{VE}}$"
 
 
-def mean_and_ci(x: np.ndarray, axis: int = 0) -> tuple[np.ndarray, np.ndarray]:
-    """Mean over ``axis`` and the half-width of its 95% confidence interval (1.96 standard errors)."""
-    n = x.shape[axis]
-    half = 1.96 * x.std(axis=axis, ddof=1) / np.sqrt(n) if n > 1 else np.zeros_like(x.mean(axis=axis))
-    return x.mean(axis=axis), half
+def mean_and_ci(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Mean over the first axis (seeds) and the half-width of its 95% confidence interval (1.96 standard errors)."""
+    n = x.shape[0]
+    half = 1.96 * x.std(axis=0, ddof=1) / np.sqrt(n) if n > 1 else np.zeros_like(x.mean(axis=0))
+    return x.mean(axis=0), half
 
 
 def plot_learning_curves(errors: np.ndarray, labels: list[str], title: str, subtitle: str):
