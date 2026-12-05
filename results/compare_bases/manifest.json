@@ -119,7 +119,7 @@
     }
   },
   "git": {
-    "commit": "47f607df4a2dd24f8dcba30cfa1daa13914d060c",
+    "commit": "946b342ad8668b7bde82515b036dbecdfb73375d",
     "dirty": true
   },
   "environment": {
@@ -131,8 +131,8 @@
     "command": "compare_bases.py"
   },
   "timing": {
-    "started_at": "2026-12-04T20:06:34-06:00",
-    "finished_at": "2026-12-04T20:06:47-06:00",
-    "seconds": 12.71
+    "started_at": "2026-12-04T21:42:40-06:00",
+    "finished_at": "2026-12-04T21:42:52-06:00",
+    "seconds": 11.799
   }
 }
