@@ -93,8 +93,8 @@ first: each prints the best α of each basis ("best alpha (auc)"), which goes in
 | `make compare-bases` | `python -m experiments.compare_bases` | random walk, Fourier vs polynomial, orders 5/10/20, book's α (Figure 9.5) | 1000–1029 | 3 min |
 | `make step-size-study` | `python -m experiments.step_size_study` | random walk, both bases at order 20 × 31 α from 10⁻⁶ to 10⁻³ | 0–29 | ~40 min |
 | `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | random walk, orders 5/10/20, each basis at its order-20 best α | 1000–1029 | 3 min |
-| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze, TD(0), both bases at order 20 × 41 α from 10⁻⁶ to 10⁻² | 0–29 | ~1 h 40 min |
-| `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze, TD(0), orders 5/10/20, each basis at its order-20 best α | 1000–1029 | 35 min |
+| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze, TD(0), both bases at order 20 × 41 α from 10⁻⁶ to 10⁻² | 0–29 | ~20 min |
+| `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze, TD(0), orders 5/10/20, each basis at its order-20 best α | 1000–1029 | ~7 min |
 | `make true-values` | `python -m env.plot_random_walk` and `python -m env.plot_maze` | only the two true-value PNGs | | seconds |
 
 Groups and housekeeping:
@@ -102,8 +102,8 @@ Groups and housekeeping:
 | make target | what it does | time |
 |---|---|---|
 | `make quick` | every experiment and figure with tiny settings into `results/quick/` (a smoke test; the plain commands are in the Makefile) | ~30 s |
-| `make fast` | test, true values, the three comparisons, figures | ~45 min |
-| `make all` | test, all five experiments, figures | about 3 h on a laptop |
+| `make fast` | test, true values, the three comparisons, figures | ~15 min |
+| `make all` | test, all five experiments, figures | about 1 h 15 min on a laptop |
 | `make repro` | only the reproducibility and seed-independence tests | ~10 s |
 | `make clean` | delete `results/quick/` | |
 | `make clean-all` | delete all of `results/` (restore it with `git checkout -- results`) and every `__pycache__` | |
@@ -119,7 +119,7 @@ processes (default: CPU count − 2). The environments themselves are defined in
 
 ## Results
 
-"Final" is the mean √VE over the last 10% of episodes (the last 500 of 5000), and "mean" is the mean
+"Final" is the mean √VE over the last 10% of episodes (the last 500 of 5000 on the random walk), and "mean" is the mean
 √VE over all episodes, each averaged over 30 seeds. The report discusses these results.
 
 **Step-size design.** Each step-size study tunes each basis at order 20 only (tuning seeds 0–29),
@@ -143,9 +143,27 @@ step sizes: the agent applies α as given.
 (AUC 0.162) and 7.9×10⁻⁵ for Fourier (AUC 0.103). `make compare-bases-tuned` reruns the comparison
 at these step sizes.
 
-**Maze, semi-gradient TD(0)** (Part 2): `make maze-step-size-study` picks each basis's order-20 best
-α, which goes into `configs/maze_compare_bases.toml`; `make maze-compare-bases` then runs the
-comparison. *Results pending the rerun with plain step sizes.*
+**Random walk at the order-20 best α** (`make compare-bases-tuned`; seeds 1000–1029): every Fourier
+curve stays below every polynomial curve. Mean √VE over all episodes is 0.164–0.167 for polynomial and
+0.102–0.105 for Fourier; final √VE is 0.123–0.131 and 0.069–0.072.
+
+**Maze step-size study** (order 20, 1000 episodes, seeds 0–29): the best α by AUC is 1.0×10⁻³ for
+polynomial (AUC 0.0068) and 7.9×10⁻⁵ for Fourier (AUC 0.0022). Every Fourier run diverges from
+α = 5.0×10⁻³ and every polynomial run from 7.9×10⁻³.
+
+**Maze, semi-gradient TD(0)** (Part 2; seeds 1000–1029; 1000 episodes, so "final" is the last 100;
+α = 10⁻³ polynomial, 7.94×10⁻⁵ Fourier at every order). The maze runs are 1000 episodes because a
+maze episode averages 869 steps (83 on the random walk), so a run still has about twice as many
+updates as a 5000-episode random-walk run. The √VE of the zero weights is 0.0176.
+
+| basis | order | final | mean |
+|---|---|---|---|
+| polynomial | 5 | 0.0122 | 0.0128 |
+| polynomial | 10 | 0.0083 | 0.0095 |
+| polynomial | 20 | 0.0058 | 0.0068 |
+| Fourier | 5 | 0.0107 | 0.0132 |
+| Fourier | 10 | 0.0008 | 0.0038 |
+| Fourier | 20 | 0.0014 | 0.0022 |
 
 ## Seeds and reproducibility
 

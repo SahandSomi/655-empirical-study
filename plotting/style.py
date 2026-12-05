@@ -1,5 +1,3 @@
-"""Shared chart style: one palette, axis styling and text formatting for every figure in the project."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence

@@ -2,7 +2,7 @@ import json
 
 import matplotlib
 
-matplotlib.use("Agg")  # headless backend; must be set before pyplot is imported
+matplotlib.use("Agg") 
 
 import numpy as np
 import pytest

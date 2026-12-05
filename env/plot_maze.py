@@ -1,8 +1,3 @@
-"""Heat maps of the maze's true value v_pi and on-policy distribution mu.
-
-    python -m env.plot_maze
-"""
-
 from __future__ import annotations
 
 import argparse

@@ -1,4 +1,4 @@
-"""Maze (Sutton & Barto, Example 8.1; the maze of Figures 8.2-8.3) under the equiprobable random policy.
+"""Maze under the equiprobable random policy.
 
 The layout and gamma are set in configs/env/maze.toml; by default it is the book's maze below.
 The maze is a 6 x 9 grid with seven wall cells. Each step the agent moves up, down, left or right,
@@ -43,11 +43,11 @@ for _name, (_r, _c) in (("start", START), ("goal", GOAL)):
 if START == GOAL:
     raise ValueError("start and goal in configs/env/maze.toml must differ")
 
-# Free non-goal cells in row-major order; CELLS[s - 1] is the cell of state s.
 CELLS = tuple((r, c) for r in range(ROWS) for c in range(COLS) if (r, c) not in WALLS and (r, c) != GOAL)
 N_STATES = len(CELLS)
 _STATE_OF = {cell: s for s, cell in enumerate(CELLS, start=1)}
 _STATE_OF[GOAL] = 0
+
 
 
 def state_of(cell: tuple[int, int]) -> int:
@@ -83,11 +83,7 @@ def move(from_cell: tuple[int, int], action: tuple[int, int]) -> tuple[int, int]
         return from_cell
     return (r, c)
 
-
-# _NEXT[s - 1, a] is the state reached from state s with action a.
 _NEXT = np.array([[state_of(move(c, a)) for a in ACTIONS] for c in CELLS])
-
-
 class Maze:
     """Sampler for the maze under the random policy.
 

@@ -3,13 +3,13 @@
 #   python -m experiments.maze_step_size_study   (or: make maze-step-size-study)
 # Command-line options override these values, e.g. --alphas-per-decade 4 --seeds 10.
 # The best step size of each basis (printed at the end) goes into configs/maze_compare_bases.toml.
-# These defaults are 2 feature maps x 41 step sizes x 30 seeds = 2460 runs (about 1 h 40 min on 6 processes).
+# These defaults are 2 feature maps x 41 step sizes x 30 seeds = 2460 runs (about 20 min on 6 processes).
 
 bases = ["polynomial", "fourier"]   # both with semi-gradient TD(0)
 orders = [20]                       # the study tunes at order 20 only; (order + 1)^2 features
 
-# Plain step sizes: the agent uses alpha as given, as on the random walk. The range is expected to hold
-# both bases' best values (about 3e-5 Fourier, 6e-4 polynomial) and the onset of divergence (about 5e-3).
+# Plain step sizes: the agent uses alpha as given, as on the random walk. The range holds both bases'
+# best values (7.94e-5 Fourier, 1e-3 polynomial) and the onset of divergence (5e-3 Fourier, 6.3e-3 polynomial).
 # If a best value lands on an end of the grid, widen the range and rerun.
 alpha_min = 1e-6
 alpha_max = 1e-2
@@ -17,7 +17,7 @@ alphas_per_decade = 10     # grid points per factor of 10, evenly spaced on a lo
 
 seeds = 30                 # runs per (basis, step size), seeds seed_start..seed_start+seeds-1
 seed_start = 0             # first seed: tuning studies use 0..29; final comparisons use 1000..1029
-episodes = 1000            # episodes per run
+episodes = 1000            # episodes per run, as in configs/maze_compare_bases.toml
 
 # workers = 48              # worker processes; default: CPU count - 2
 out_dir = "results/maze_step_size_study"

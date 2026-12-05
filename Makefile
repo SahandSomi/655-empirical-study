@@ -15,11 +15,11 @@
 #   make compare-bases          Fourier vs polynomial, Figure 9.5, evaluation seeds 1000-1029 (about 3 min)
 #   make compare-bases-tuned    the same at each basis's order-20 best step size from step-size-study (about 3 min)
 #   make step-size-study        both bases at order 20 x 31 step sizes, tuning seeds 0-29 (about 40 min)
-#   make maze-compare-bases     maze: TD(0), Fourier vs polynomial, evaluation seeds 1000-1029 (about 35 min)
-#   make maze-step-size-study   maze: TD(0), both bases at order 20 x 41 step sizes, seeds 0-29 (about 1 h 40 min)
+#   make maze-compare-bases     maze: TD(0), Fourier vs polynomial, evaluation seeds 1000-1029 (about 7 min)
+#   make maze-step-size-study   maze: TD(0), both bases at order 20 x 41 step sizes, seeds 0-29 (about 20 min)
 # Groups
 #   make quick                  every experiment and figure with tiny settings into results/quick/ (about 1 min)
-#   make fast                   test + every experiment except the two step-size studies + figures (about 45 min)
+#   make fast                   test + every experiment except the two step-size studies + figures (about 15 min)
 #   make all                    test + every experiment + figures (many hours on a laptop)
 #   make clean                  delete the scratch outputs in results/quick
 #   make clean-all              delete ALL of results/ (committed to git: restore with git checkout -- results)

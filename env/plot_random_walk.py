@@ -1,8 +1,3 @@
-"""Plot the true value function of the 1000-state random walk.
-
-    python -m env.plot_random_walk
-"""
-
 from __future__ import annotations
 
 import argparse

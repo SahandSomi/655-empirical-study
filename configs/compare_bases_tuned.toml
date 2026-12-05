@@ -3,7 +3,6 @@
 # The step sizes are the best AUC (mean sqrt(VE) over all episodes) of each basis at order 20 in the
 # random-walk step-size study (configs/step_size_study.toml, tuning seeds 0-29), used at every order.
 # The evaluation seeds 1000-1029 avoid the optimistic bias of reusing the seeds that chose them.
-# TODO: confirm these against the "best alpha (auc)" values the step-size study prints.
 
 orders = [5, 10, 20]       # basis orders; each is run for both bases (at most 3 orders, one colour per line)
 alpha_polynomial = 2.00e-4  # step size for the polynomial bases

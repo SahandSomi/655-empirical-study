@@ -14,7 +14,7 @@ from plotting.style import COLORS, format_alpha, format_seeds, save_figure, styl
 
 # Fallback step sizes only: configs/maze_compare_bases.toml sets the values actually used, the best
 # step sizes of the order-20 maze step-size study (python -m experiments.maze_step_size_study).
-DEFAULT_ALPHAS = {"polynomial": 6e-4, "fourier": 3e-5}
+DEFAULT_ALPHAS = {"polynomial": 1e-3, "fourier": 7.94e-5}
 
 
 def scientific(alpha: float) -> str:
@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.add_argument(f"--alpha-{basis}", type=float, nargs="+", default=alpha,
                             help=f"step size for the {BASIS_NAMES[basis]} basis: one value for every "
                                  f"order, or one per order, in the order of --orders (default: %(default)s)")
-    add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=5000, out_dir="results/maze_compare_bases")
+    add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=1000, out_dir="results/maze_compare_bases")
     args = parse_args(parser, argv, "maze_compare_bases.toml")
     if len(args.bases) * len(args.orders) > len(COLORS):
         parser.error(f"at most {len(COLORS)} (basis, order) lines, so each gets its own colour")

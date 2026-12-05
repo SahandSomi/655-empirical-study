@@ -1,8 +1,3 @@
-"""The 1000-state random walk (Sutton & Barto, Example 9.1): sampler, exact model, v_pi and mu.
-
-The default size, jump range and discount factor are set in configs/env/random_walk.toml.
-"""
-
 from __future__ import annotations
 
 import numpy as np

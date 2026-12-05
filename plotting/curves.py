@@ -1,5 +1,3 @@
-"""Chart types shared by several experiments: learning curves and step-size sensitivity."""
-
 from __future__ import annotations
 
 import matplotlib.pyplot as plt

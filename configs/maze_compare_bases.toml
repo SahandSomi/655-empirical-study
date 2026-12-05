@@ -1,20 +1,20 @@
 # Maze (Example 8.1), random policy, gamma = 0.95: semi-gradient TD(0), Fourier vs polynomial bases.
 #   python -m experiments.maze_compare_bases   (or: make maze-compare-bases)
 # Command-line options override these values, e.g. --orders 5 --seeds 10.
-# These defaults are 3 orders x 2 bases x 30 seeds = 180 runs (about 35 minutes on 6 processes).
+# These defaults are 3 orders x 2 bases x 30 seeds = 180 runs (about 7 minutes on 6 processes).
 
 bases = ["polynomial", "fourier"]
 orders = [5, 10, 20]       # one colour per (basis, order) line, as in the random walk; 2D bases have (order + 1)^2 features: 36, 121, 441
 
 # Plain step sizes, one per basis, used at every order: the best AUC of each basis at order 20 in the
 # maze step-size study (configs/maze_step_size_study.toml, tuning seeds 0-29).
-# TODO: replace these placeholders with the "best alpha (auc)" values that study prints.
 alpha_polynomial = 1e-3
 alpha_fourier = 7.94e-5
 
 seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
 seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
-episodes = 1000            # episodes per run (about 870 steps each under the random policy)
+episodes = 1000            # episodes per run; each averages 869 steps under the random policy, so a run has about
+                           # 8.7e5 updates, twice a 5000-episode random-walk run (83 steps per episode)
 
 # workers = 32              # worker processes; default: CPU count - 2
 out_dir = "results/maze_compare_bases"

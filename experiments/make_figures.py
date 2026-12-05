@@ -1,12 +1,3 @@
-"""Redraw every figure from saved results, without rerunning any experiment.
-
-    python -m experiments.make_figures        (or: make figures)
-
-Each figure is saved twice: as a PDF in report/figures/ (for report.tex) and as the PNG the experiment
-script itself writes, next to its results file (for example results/compare_bases/learning_curves.png).
-The two true-value figures need no results; their PNGs go to results/figures/.
-"""
-
 from __future__ import annotations
 
 import argparse

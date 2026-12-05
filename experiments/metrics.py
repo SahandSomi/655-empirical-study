@@ -1,5 +1,3 @@
-"""Error measure and per-run summaries shared by the experiments."""
-
 from __future__ import annotations
 
 import numpy as np
