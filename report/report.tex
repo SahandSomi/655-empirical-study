@@ -51,7 +51,7 @@ reward of $-1$ or $+1$, respectively. All other rewards are 0, and $\gamma = 1$.
 
 The algorithm is gradient Monte Carlo with linear function approximation,
 $\hat v(s, \w) = \w^\top \x(s)$. With $\tilde s = (s - 1)/999$ and $i = 0, \dots, n$, the polynomial
-features are $\tilde s^{\,i}$ and the Fourier features are $\cos(i \pi \tilde s)$. After each episode,
+features are $\tilde s^{\,i}$ and the Fourier features \citep{konidaris2011} are $\cos(i \pi \tilde s)$. After each episode,
 $\w \leftarrow \w + \alpha\,[G_t - \hat v(S_t, \w)]\,\x(S_t)$ is applied for $t = 0, \dots, T - 1$,
 where $G_t$ is the return. Both bases were run at orders $n = 5$, 10 and 20 with the book's step sizes
 ($\alpha = 10^{-4}$ for polynomial, $5 \times 10^{-5}$ for Fourier) and zero initial weights, for 30
@@ -67,23 +67,26 @@ is a 95\% confidence interval. All curves began near 0.40, the error of the zero
 500 episodes, the mean error was 0.055--0.059 for Fourier and 0.121--0.131 for polynomial, and the
 curves of one basis never differed by more than 0.006 (Fourier) or 0.016 (polynomial).
 
-\head{Result discussion} The results reproduce Figure~9.5: as in the book, the Fourier bases learned
-faster than the polynomial bases despite a step size half as large, and the order mattered little
-within either basis. Both bases are smooth functions of $\tilde s$ with enough terms to approximate the
-smooth curve of $v_\pi$ (Figure~\ref{fig:rw-true}) closely, so the higher polynomial error after 5000
-episodes more plausibly reflects slower learning than a limited representation. A plausible, untested explanation is
-conditioning: powers of $\tilde s$ are nearly identical in shape, and high powers are close to zero over
-most of the corridor, so the error surface forms a long, narrow valley, along which a step size small
-enough to remain stable makes slow progress. Cosine features of different frequencies differ in shape,
-so the Fourier bases avoid this. The step-size study at order 20, followed by a rerun at the selected step sizes, preserved
-this ranking at every episode (Appendix~\ref{app:step-size-walk}).
+\head{Result discussion} The results reproduce the main finding of Figure~9.5: the Fourier bases learned
+faster than the polynomial bases despite a step size half as large. In these runs, the order mattered
+little within either basis. The gap is unlikely to come from what the bases can represent: the
+$\mu$-weighted least-squares fit of $v_\pi$ has a $\rve$ of at most 0.001 for every polynomial basis
+and at most 0.008 for every Fourier basis, so the polynomial bases end far from an error they could in
+principle reach. A possible but untested explanation is conditioning: powers of $\tilde s$ are nearly
+identical in shape, and high powers are close to zero over most of the corridor, so the error surface
+forms a long, narrow valley, along which a step size small enough to remain stable makes slow progress.
+Cosine features of different frequencies differ in shape, so the Fourier bases largely avoid this
+problem. The main discrepancy with the book concerns the step sizes: the step-size study found best
+values about twice (polynomial) and 1.6 times (Fourier) the book's, but rerunning at those values
+preserved the ranking at every episode (Appendix~\ref{app:step-size-walk}).
 
 \section*{Part 2: Extension: Semi-Gradient TD(0) on a Maze}
 
 \head{Hypothesis} This experiment tests whether the advantage of the Fourier basis persists when
 gradient Monte Carlo is replaced by semi-gradient TD(0) and the random walk by a two-dimensional maze.
 The Fourier bases were expected to learn faster and reach a lower $\rve$ than the polynomial bases at
-every order. Unlike on the random walk, a higher order was expected to lower the error of both bases,
+every order, because the conditioning explanation of Part~1 does not depend on the task or on the update
+target. Unlike on the random walk, a higher order was expected to lower the error of both bases,
 because $v_\pi$ rises sharply near the goal.
 
 \head{Experimental setup} The maze \citep[Example~8.1]{sutton2018} is a gridworld with obstacles
@@ -96,8 +99,8 @@ $\gamma = 0.95$ is reused from the book's setup of this maze.
 
 The algorithm is semi-gradient TD(0) with linear function approximation:
 $\w \leftarrow \w + \alpha\,[R_{t+1} + \gamma \hat v(S_{t+1}, \w) - \hat v(S_t, \w)]\,\x(S_t)$
-after every step, with $\hat v(\mathrm{G}) = 0$ and zero initial weights. With cells scaled to
-$\mathbf{s} \in [0, 1]^2$, the features are $\prod_j s_j^{c_j}$ (polynomial) and
+after every step, with $\hat v(\mathrm{G}) = 0$ and zero initial weights. With the cell in column
+$c$ and row $r$ scaled to $\mathbf{s} = (c/8, r/5) \in [0, 1]^2$, the features are $\prod_j s_j^{c_j}$ (polynomial) and
 $\cos(\pi\,\mathbf{c}^\top \mathbf{s})$ (Fourier) for $\mathbf{c} \in \{0, \dots, n\}^2$, with
 $n = 5$, 10 and 20 (36, 121 and 441 features). Each basis uses, at every order, the step size with the
 lowest area under the learning curve at order 20 in a study on seeds 0--29
@@ -107,35 +110,52 @@ measured as in Part~1, with $v_\pi$ from solving $(I - \gamma P)\,v = r$. A maze
 steps, against 83 on the random walk, so 1000 maze episodes already provide twice as many updates
 ($8.7 \times 10^{5}$) as 5000 random-walk episodes.
 
-\head{Result description} At orders 10 and 20 the Fourier bases ended with a much lower error than the
-polynomial bases, whereas at order 5 the two ended close together (Figure~\ref{fig:maze-learning-curves};
-means over 30 runs with 95\% bands). All curves began near 0.018, the error of the zero weights. The
-polynomial curve was lower for the first 27 episodes at order 20, the first 80 at order 10 and most of
-the first 719 at order 5, and the Fourier curve thereafter. Over the last 100 episodes, the mean error
+\head{Result description} At orders 10 and 20 the Fourier bases ended with an error 4 to 10 times
+lower than the polynomial bases, whereas at order 5 the two ended close together
+(Figure~\ref{fig:maze-learning-curves}; means over 30 runs with 95\% bands). All curves began near
+0.018, the error of the zero weights. Early in learning, the polynomial curve was lower: until episode
+27 at order 20, episode 80 at order 10 and episode 689 at order 5, where the curves crossed repeatedly
+until episode 719. The Fourier curve was lower thereafter. Over the last 100 episodes, the mean error
 at orders 5, 10 and 20 was 0.0107, 0.0008 and 0.0014 for Fourier and 0.0122, 0.0083 and 0.0058 for
-polynomial (95\% half-widths at most 0.0002). Fourier order 20 levelled off after about 220 episodes,
+polynomial (95\% half-widths at most 0.0002). Fourier order 20 levelled off after about 150 episodes,
 and every curve except Fourier order 5, which was still decreasing, changed by less than 3\% between the
 last two blocks of 100 episodes.
 
-\head{Result discussion} The results support the hypothesis at orders 10 and 20 and only partly at order
-5. A higher order lowered the error of both bases, as expected. At orders 10 and 20 both bases have more
-features than the maze has states, enough in principle to represent $v_\pi$ exactly, so the remaining
-polynomial error reflects slow convergence rather than limited representation. This is consistent with
-the conditioning argument of Part~1, since products of powers of two coordinates are as nearly
-identical in shape as powers of one. The slow Fourier start at order 5 is plausibly a cost of tuning at
+\head{Result discussion} The results support the first prediction at orders 10 and 20 and only partly at
+order 5, and the second prediction only partly. Raising the order from 5 to 10 lowered the error of
+both bases, and raising it to 20 lowered the polynomial error further but not the Fourier error. At
+orders 10 and 20 the feature matrices of both bases have full rank 46, so $v_\pi$ is exactly
+representable and is then the fixed point of TD(0) \citep{tsitsiklis1997}. The remaining polynomial
+error therefore likely reflects slow convergence rather than limited representation, which is
+consistent with the conditioning argument of Part~1: products of powers of two coordinates are as
+nearly identical in shape as powers of one. The slow Fourier start at order 5 may be a cost of tuning at
 order 20: a feature vector with fewer features has a smaller squared length, which scales each update,
-so the same step size produces smaller updates at order 5. The higher final error of Fourier order 20 than order 10 was not
-investigated; the persistent fluctuation of a constant step size, which grows with the squared feature
-norm, is a plausible cause. The conclusions are limited to one maze, one policy and 1000 episodes.
+so the same step size produces smaller updates at order 5. Dividing the step size by the expected
+squared feature norm \citep[Section~9.6]{sutton2018} should reduce this dependence on the order. The higher final error of Fourier order 20 than
+order 10 was not investigated; one candidate cause is the persistent fluctuation of a constant step
+size, which grows with the squared feature norm. The conclusions are limited to one maze, one policy and
+1000 episodes.
 
 % ---------------------------------------------------------------------------------------------
 % References, figures and the step-size studies follow the two pages of main text.
 \clearpage
-\begin{thebibliography}{1}
+\begin{thebibliography}{3}
+\bibitem[Konidaris et~al.(2011)]{konidaris2011}
+Konidaris, G., Osentoski, S., \& Thomas, P. (2011).
+\newblock Value function approximation in reinforcement learning using the Fourier basis.
+\newblock In \emph{Proceedings of the Twenty-Fifth AAAI Conference on Artificial Intelligence}
+  (pp.~380--385). AAAI Press.
+
 \bibitem[Sutton \& Barto(2018)]{sutton2018}
 Sutton, R.~S., \& Barto, A.~G. (2018).
 \newblock \emph{Reinforcement learning: An introduction} (2nd ed.).
 \newblock MIT Press.
+
+\bibitem[Tsitsiklis \& Van~Roy(1997)]{tsitsiklis1997}
+Tsitsiklis, J.~N., \& Van~Roy, B. (1997).
+\newblock An analysis of temporal-difference learning with function approximation.
+\newblock \emph{IEEE Transactions on Automatic Control}, \emph{42}(5), 674--690.
+\newblock \url{https://doi.org/10.1109/9.580874}
 \end{thebibliography}
 
 \appendix

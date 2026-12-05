@@ -48,12 +48,32 @@ either activate it (`.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/a
 macOS/Linux) and use `python`, or call `.venv\Scripts\python` / `.venv/bin/python` in place of
 `python` in the commands below.
 
-**2. Check it works and redraw every figure:**
+**2. Reproduce every result:**
 
 ```bash
-make test        # or: python -m pytest                       (about 30 s)
-make figures     # or: python -m experiments.make_figures     (seconds; reruns nothing)
+make all
 ```
+
+This runs the tests, all five experiments (the two step-size studies and the three comparisons) and
+redraws every figure, in about 1 h 15 min on an 8-CPU laptop. It overwrites the saved results in
+`results/` and the figures in `report/figures/`; the seeds are fixed, so the numbers should match the
+committed ones. Without make, run the same steps in this order:
+
+```bash
+python -m pytest
+python -m env.plot_random_walk
+python -m env.plot_maze
+python -m experiments.compare_bases
+python -m experiments.compare_bases --config configs/compare_bases_tuned.toml
+python -m experiments.maze_compare_bases
+python -m experiments.step_size_study
+python -m experiments.maze_step_size_study
+python -m experiments.make_figures
+```
+
+The step sizes chosen by the two step-size studies are already written in the comparison configs, so
+the order of the experiments does not matter. To only redraw the figures from the committed results,
+without rerunning anything, use `make figures` (seconds).
 
 **3. Build the report:** `make report` (or `python report/build.py`) compiles `report/report.tex`
 with `pdflatex` if a LaTeX distribution (MiKTeX, TeX Live) is installed. Otherwise upload the
@@ -84,8 +104,8 @@ Options such as `--out-dir` and `--compare-bases PATH` redraw from other folders
 
 Each experiment reads its settings from a TOML file in `configs/` and saves a results file, a
 `manifest.json` and its plot in `results/<experiment>/`. Times are for 6 worker processes on an
-8-CPU Windows laptop; each `manifest.json` records the actual duration. Run the two step-size studies
-first: each prints the best α of each basis ("best alpha (auc)"), which goes into
+8-CPU Windows laptop; each `manifest.json` records the actual duration. If you change a setting that
+affects the step sizes, run the two step-size studies first: each prints the best α of each basis ("best alpha (auc)"), which goes into
 `configs/compare_bases_tuned.toml` and `configs/maze_compare_bases.toml` before the comparisons.
 
 | make target | plain command | what it runs | seeds | time |

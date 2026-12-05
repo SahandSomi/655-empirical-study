@@ -36,7 +36,7 @@ def plot_true_values(values: np.ndarray, start_state: int) -> tuple[plt.Figure, 
     ax.set_ylim(-1, 1)
     ax.set_xticks([1, 200, 400, 600, 800, 1000])
     ax.set_xlabel("State", color=INK_SECONDARY)
-    ax.set_ylabel("Value scale", color=INK_SECONDARY)
+    ax.set_ylabel(r"True value $v_\pi(s)$", color=INK_SECONDARY)
     style_axes(ax)
     add_titles(ax, rf"True value $v_\pi$ of the {n_states}-state random walk",
                rf"{n_states}-state random walk · computed by iterative policy evaluation")

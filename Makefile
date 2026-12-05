@@ -20,7 +20,7 @@
 # Groups
 #   make quick                  every experiment and figure with tiny settings into results/quick/ (about 1 min)
 #   make fast                   test + every experiment except the two step-size studies + figures (about 15 min)
-#   make all                    test + every experiment + figures (many hours on a laptop)
+#   make all                    test + every experiment + figures (about 1 h 15 min)
 #   make clean                  delete the scratch outputs in results/quick
 #   make clean-all              delete ALL of results/ (committed to git: restore with git checkout -- results)
 #                               and the __pycache__ folders
