@@ -19,7 +19,7 @@ def plot_walk_sensitivity(results: dict[str, np.ndarray], alphas: np.ndarray, li
                           episodes: int, seeds: list[int]) -> dict[str, plt.Figure]:
     """One figure per plotted metric (``PLOTTED_METRICS``); ``results[metric][line, alpha, seed]``, lines are (basis, order)."""
     subtitle = (f"{len(alphas)} step sizes, {per_decade(alphas)} per decade · {episodes:,} episodes · "
-                f"mean of {format_seeds(seeds)} · 95% CI")
+                f"mean of {format_seeds(seeds)}")
     labels = [basis_label(basis, order) for basis, order in lines]
     error_0 = initial_error(*walk_truth())
     return {metric: plot_sensitivity(results[metric], alphas, labels, METRICS[metric], subtitle, error_0)[0]

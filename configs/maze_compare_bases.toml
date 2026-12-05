@@ -1,4 +1,4 @@
-# Dyna Maze (Example 8.1), random policy, gamma = 0.95: semi-gradient TD(0), Fourier vs polynomial bases.
+# Maze (Example 8.1), random policy, gamma = 0.95: semi-gradient TD(0), Fourier vs polynomial bases.
 #   python -m experiments.maze_compare_bases
 # Command-line options override these values, e.g. --orders 5 --seeds 10.
 # These defaults are 3 orders x 2 bases x 30 seeds = 180 runs (about 6 minutes on 6 processes).

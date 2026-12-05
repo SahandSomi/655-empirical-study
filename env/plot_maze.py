@@ -1,4 +1,4 @@
-"""Heat maps of the Dyna Maze's true value v_pi and on-policy distribution mu.
+"""Heat maps of the maze's true value v_pi and on-policy distribution mu.
 
     python -m env.plot_maze
 """
@@ -94,7 +94,7 @@ def plot_maze(values: np.ndarray, mu: np.ndarray) -> tuple[plt.Figure, np.ndarra
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Plot the true value and state distribution of the Maze.")
+    parser = argparse.ArgumentParser(description="Plot the true value and state distribution of the maze.")
     parser.add_argument("--out", type=Path, default=Path("results/figures/maze_true_value.png"),
                         help="where to save the figure (default: %(default)s)")
     parser.add_argument("--show", action="store_true", help="open the figure in a window")

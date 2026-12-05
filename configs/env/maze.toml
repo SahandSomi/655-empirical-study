@@ -1,4 +1,4 @@
-# Dyna Maze (Sutton & Barto, Example 8.1), read by env/maze.py on import.
+# Maze (Sutton & Barto, Example 8.1), read by env/maze.py on import.
 # Every maze experiment and test uses these values; each manifest.json records them.
 #
 #         0 1 2 3 4 5 6 7 8

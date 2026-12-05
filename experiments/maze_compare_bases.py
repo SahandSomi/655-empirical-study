@@ -16,6 +16,13 @@ from plotting.style import COLORS, format_alpha, format_seeds, save_figure, styl
 DEFAULT_ALPHAS = {"polynomial": 4.75e-3, "fourier": 2.38e-2}
 
 
+def scientific(alpha: float) -> str:
+    """0.00189 becomes 1.89×10⁻³ (matplotlib mathtext), so step sizes in one legend share a format."""
+    mantissa, exponent = f"{alpha:.2e}".split("e")
+    mantissa = mantissa.rstrip("0").rstrip(".")
+    return rf"${mantissa}\times10^{{{int(exponent)}}}$"
+
+
 def plot_maze_comparison(errors: np.ndarray, configs: list[MazeConfig], episodes: int, seeds: list[int]):
     """Learning curves drawn exactly like the random walk's (``plot_learning_curves``).
 
@@ -26,25 +33,41 @@ def plot_maze_comparison(errors: np.ndarray, configs: list[MazeConfig], episodes
     lines = sorted(range(len(configs)), key=lambda i: (bases.index(configs[i].basis), configs[i].order))
     labels = [basis_label(configs[i].basis, configs[i].order) for i in lines]
     alphas = {c.basis: c.alpha for c in configs}
-    step_sizes = ", ".join(f"{format_alpha(alphas[b])} {BASIS_NAMES[b]}" for b in bases)  # normalized, see run_maze
-    subtitle = f"α = {step_sizes} · {episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI"
-    fig, ax = plot_learning_curves(errors[lines], labels, "Dyna Maze, semi-gradient TD(0): Fourier vs polynomial bases",
+    if all(c.alpha == alphas[c.basis] for c in configs):  # one step size per basis: name it in the subtitle
+        step_sizes = "α = " + ", ".join(f"{format_alpha(alphas[b])} {BASIS_NAMES[b]}" for b in bases)  # normalized, see run_maze
+    else:  # the step size varies with order: name it in each line's label
+        labels = [f"{label}, α = {scientific(configs[i].alpha)}" for label, i in zip(labels, lines)]
+        step_sizes = "α per basis and order"
+    subtitle = f"{step_sizes} · {episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI"
+    fig, ax = plot_learning_curves(errors[lines], labels, "Maze, semi-gradient TD(0): Fourier vs polynomial bases",
                                    subtitle)
     # The maze curves fill the plot, so no corner is free for the legend: add headroom above the
     # highest curve and put the legend there in two columns (one per basis).
     ax.set_ylim(0, 1.3 * errors.mean(axis=1).max())
-    style_legend(ax.legend(frameon=False, loc="upper right", ncol=len(bases)))
+    compact = dict(fontsize=8.5, handlelength=1.5, columnspacing=1.0) if step_sizes == "α per basis and order" else {}
+    style_legend(ax.legend(frameon=False, loc="upper right", ncol=len(bases), **compact))  # labels with α are long
     return fig, ax
 
 
+def step_size_per_order(parser: argparse.ArgumentParser, value, orders: list[int], basis: str) -> dict[int, float]:
+    """``{order: alpha}`` from one step size (every order) or a list with one per order (config or command line)."""
+    values = [float(v) for v in value] if isinstance(value, (list, tuple)) else [float(value)]
+    if len(values) == 1:
+        values *= len(orders)
+    if len(values) != len(orders):
+        parser.error(f"alpha_{basis} needs 1 value or {len(orders)} (one per order {orders}), got {len(values)}")
+    return dict(zip(orders, values))
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Dyna Maze: semi-gradient TD(0) with Fourier and polynomial bases.")
+    parser = argparse.ArgumentParser(description="Maze: semi-gradient TD(0) with Fourier and polynomial bases.")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
     parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20],
                         help="basis orders (default: %(default)s)")
     for basis, alpha in DEFAULT_ALPHAS.items():
-        parser.add_argument(f"--alpha-{basis}", type=float, default=alpha,
-                            help=f"normalized step size for the {BASIS_NAMES[basis]} basis; the agent uses "
+        parser.add_argument(f"--alpha-{basis}", type=float, nargs="+", default=alpha,
+                            help=f"normalized step size for the {BASIS_NAMES[basis]} basis: one value for every "
+                                 f"order, or one per order, in the order of --orders; the agent uses "
                                  f"alpha / E_mu[x.x] (default: %(default)s)")
     add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=1000, out_dir="results/maze_compare_bases")
     args = parse_args(parser, argv, "maze_compare_bases.toml")
@@ -53,9 +76,9 @@ def main(argv: list[str] | None = None) -> int:
 
     bases = args.bases
     orders = sorted(args.orders)
-    alphas = {b: getattr(args, f"alpha_{b}") for b in bases}
+    alphas = {b: step_size_per_order(parser, getattr(args, f"alpha_{b}"), args.orders, b) for b in bases}
     seeds = seed_list(args)
-    configs = [MazeConfig(b, order, alphas[b]) for order in orders for b in bases]
+    configs = [MazeConfig(b, order, alphas[b][order]) for order in orders for b in bases]
 
     print(f"{len(configs) * len(seeds)} runs ({len(configs)} configurations x {format_seeds(seeds)}, "
           f"{args.episodes:,} episodes each) on {args.workers} processes")

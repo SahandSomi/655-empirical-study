@@ -6,7 +6,7 @@ An empirical study in reinforcement learning on the **1000-state random walk** f
 polynomial and Fourier bases (Figure 9.5). Repeated runs over
 seeds, step sizes and feature maps run in parallel processes.
 
-A second problem, the **Dyna Maze** (Example 8.1) under the equiprobable random policy, repeats
+A second problem, the **maze** (Example 8.1) under the equiprobable random policy, repeats
 the Fourier vs polynomial comparison with **semi-gradient TD(0)** and 2D bases.
 
 ```
@@ -19,6 +19,7 @@ configs/                      every setting, as TOML files (edit these)
   compare_bases_tuned.toml    the same at each basis's best step size from the step-size study
   step_size_study.toml        step sizes for every basis and order (experiments.step_size_study)
   maze_compare_bases.toml     maze: TD(0), Fourier vs polynomial (experiments.maze_compare_bases)
+  maze_compare_bases_tuned.toml  the same with each (basis, order) at its best step size from the maze step-size study
   maze_step_size_study.toml   maze: step sizes for every basis and order (experiments.maze_step_size_study)
 env/
   random_walk.py              RandomWalk, transition_model(), true_values(), state_distribution()
@@ -96,6 +97,7 @@ columns follow the [seed policy](#seeds-and-reproducibility).
 | `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | the same at each basis's best α from step-size-study (1.995×10⁻⁴ polynomial, 7.943×10⁻⁵ Fourier) | 1000–1029 | `results/compare_bases_tuned/` | ~2.5 min |
 | `make step-size-study` | `python -m experiments.step_size_study` | every basis and order × 31 log-spaced α from 10⁻⁶ to 10⁻³ | 0–29 | `results/step_size_study/` | ~1 h 50 min |
 | `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze: semi-gradient TD(0), Fourier vs polynomial, orders 5/10/20 | 1000–1029 | `results/maze_compare_bases/` | ~6 min |
+| `make maze-compare-bases-tuned` | `python -m experiments.maze_compare_bases --config configs/maze_compare_bases_tuned.toml` | the same with each (basis, order) at its best normalized α from maze-step-size-study | 1000–1029 | `results/maze_compare_bases_tuned/` | as maze-compare-bases |
 | `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze: TD(0) × both bases × orders 5/10/20 × 41 log-spaced α | 0–29 | `results/maze_step_size_study/` | > 1 h 40 min (order 20 alone) |
 
 Groups of targets:
@@ -103,7 +105,7 @@ Groups of targets:
 | make target | runs | time |
 |---|---|---|
 | `make quick` | every experiment with tiny settings into `results/quick/` (a smoke test) | ~30 s |
-| `make fast` | test, true-values, compare-bases, compare-bases-tuned, maze-compare-bases, figures | ~15 min |
+| `make fast` | test, true-values, compare-bases, compare-bases-tuned, maze-compare-bases, maze-compare-bases-tuned, figures | ~15 min |
 | `make all` | fast, then both step-size studies and the figures again | ~3 h 45 min |
 | `make repro` | the reproducibility and seed-independence tests (`tests/test_reproducibility.py`) | ~10 s |
 | `make clean` / `make clean-all` | delete `results/quick` / delete all of `results/` and every `__pycache__` (keeps `report/figures`) | |
@@ -118,15 +120,15 @@ make compare-bases ARGS="--orders 5 --seeds 3 --episodes 500 --out-dir results/q
 
 ## Report figures and PDF
 
-After the five experiments the report uses (compare-bases, compare-bases-tuned, step-size-study,
-maze-compare-bases and maze-step-size-study), redraw the report's figures as PDFs (a few seconds, no experiments rerun):
+After the six experiments the report uses (compare-bases, compare-bases-tuned, step-size-study,
+maze-compare-bases, maze-compare-bases-tuned and maze-step-size-study), redraw the report's figures as PDFs (a few seconds, no experiments rerun):
 
 ```powershell
 make figures        # or: python -m experiments.make_figures
 ```
 
 This writes `random_walk_true_value.pdf`, `learning_curves.pdf`, `learning_curves_tuned.pdf`, `step_size_auc.pdf`,
-`maze_true_value.pdf`, `maze_learning_curves.pdf` and `maze_step_size_auc.pdf` to `report/figures/`. A figure whose results file is missing is
+`maze_true_value.pdf`, `maze_learning_curves.pdf`, `maze_learning_curves_tuned.pdf` and `maze_step_size_auc.pdf` to `report/figures/`. A figure whose results file is missing is
 skipped with a message; the two true-value PDFs need no results. Then `make report` compiles
 `report/report.tex` if `pdflatex` is installed (MiKTeX or TeX Live); otherwise upload the
 `report/` folder to Overleaf.
@@ -140,7 +142,7 @@ comparison is never measured on the seeds used to tune it:
 | purpose | experiments | seeds |
 |---|---|---|
 | tuning: choosing step sizes | `step-size-study`, `maze-step-size-study` | 0–29 |
-| evaluation: final comparisons | `compare-bases`, `compare-bases-tuned`, `maze-compare-bases` | 1000–1029 |
+| evaluation: final comparisons | `compare-bases`, `compare-bases-tuned`, `maze-compare-bases`, `maze-compare-bases-tuned` | 1000–1029 |
 
 Each config has `seeds` (how many) and `seed_start` (the first), so a run uses seeds
 `seed_start .. seed_start + seeds − 1`. `--seed-start` changes it for one run, for example to
@@ -395,7 +397,7 @@ Workers return two numbers per run instead of the whole curve:
 Outputs go to `results/step_size_study/`:
 
 - `results.npz` holds `auc` and `final` with shape (line, α, seed), along with `alphas`, `bases`, `orders`, `seeds` and `episodes`.
-- `step_size_auc.png` plots auc against α, one line per basis and order, with a 95% CI band and a dot at each line's best α.
+- `step_size_auc.png` plots auc against α, one line per basis and order (mean over seeds, no CI band), with a dot at each line's best α.
 
 The y-axis stops just above the √VE of w = 0 (0.40), so a diverging α leaves the plot.
 Options: `--bases`, `--orders`, `--alpha-min`, `--alpha-max`, `--alphas-per-decade`, `--seeds`,
@@ -418,7 +420,7 @@ Results for 21 step sizes from 10⁻⁵ to 10⁻³ (3,780 runs, 73 min):
 - Order hardly matters, as in the basis comparison.
 - The best α for the final error is smaller than the best α for auc. A small step learns more slowly but settles with less noise.
 
-## Dyna Maze: semi-gradient TD(0), Fourier vs polynomial
+## Maze: semi-gradient TD(0), Fourier vs polynomial
 
 **The maze.** This is the maze from Example 8.1 (Figures 8.2–8.3): a 6×9 grid with seven walls,
 start S at (2, 0) and goal G at (0, 8). The layout and γ are in `configs/env/maze.toml`.
@@ -470,6 +472,14 @@ features): 30 seeds (evaluation seeds 1000–1029), 1000 episodes and 180 runs, 
   step-size study (order 20, tuning seeds 0–29): polynomial 4.75×10⁻³, Fourier 2.38×10⁻².
 - **Config.** These values are in `configs/maze_compare_bases.toml`. Options: `--bases`, `--orders`,
   `--alpha-polynomial`, `--alpha-fourier`, `--seeds`, `--seed-start`, `--episodes`, `--workers` and `--out-dir`.
+  Each `alpha_*` is one value for every order or a list with one per order (in the order of `orders`).
+- **Tuned run.** `configs/maze_compare_bases_tuned.toml` (`make maze-compare-bases-tuned`) gives each
+  (basis, order) its own best normalized α from the full maze step-size study: polynomial
+  5.99×10⁻⁴, 1.89×10⁻³, 3.00×10⁻³ and Fourier 1.50×10⁻², 7.54×10⁻³, 7.54×10⁻³ at orders 5, 10, 20,
+  on the same evaluation seeds, into `results/maze_compare_bases_tuned/`. When the step size varies
+  with order, the plot names it in each legend label. Final √VE (last 500 episodes, 30 seeds),
+  Fourier vs polynomial: 0.0065 vs 0.0120, 0.0010 vs 0.0072 and 0.0009 vs 0.0046 at orders 5, 10
+  and 20, so tuning widens the gap (1.9×, 7.3× and 5.1×) and lowers the Fourier error most.
 
 **Outputs** go to `results/maze_compare_bases/`:
 - `errors.npz`: shape (config, seed, episode), configs ordered (order, basis), with `bases`, `orders`, `alphas`, `seeds` and `episodes`.

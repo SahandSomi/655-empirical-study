@@ -19,7 +19,7 @@ def walk_truth() -> tuple[np.ndarray, np.ndarray]:
 
 
 def maze_truth() -> tuple[np.ndarray, np.ndarray]:
-    """True values and on-policy distribution of the Dyna Maze under the random policy."""
+    """True values and on-policy distribution of the maze under the random policy."""
     return maze.true_values(), maze.state_distribution()
 
 
@@ -102,7 +102,7 @@ def run_random_walk(config: WalkConfig, episodes: int, seed: int, v_true: np.nda
     return run_gradient_mc(features, config.alpha, episodes, seed, v_true, mu)
 
 
-# --- Dyna Maze: semi-gradient TD(0) ------------------------------------------------------
+# --- Maze: semi-gradient TD(0) ------------------------------------------------------
 
 
 @dataclass(frozen=True)

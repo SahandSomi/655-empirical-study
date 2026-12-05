@@ -1,0 +1,17 @@
+# Maze: semi-gradient TD(0), Fourier vs polynomial bases, each (basis, order) at its own best step size.
+#   python -m experiments.maze_compare_bases --config configs/maze_compare_bases_tuned.toml   (or: make maze-compare-bases-tuned)
+# The normalized step sizes (the agent uses alpha / E_mu[x.x]) are the best mean sqrt(VE) over all
+# episodes in the full maze step-size study (configs/maze_step_size_study.toml, tuning seeds 0-29),
+# rounded to 3 significant figures. The evaluation seeds 1000-1029 avoid the optimistic bias of
+# reusing the seeds that chose them.
+
+bases = ["polynomial", "fourier"]
+orders = [5, 10, 20]
+alpha_polynomial = [5.99e-4, 1.89e-3, 3.00e-3]   # one per order, in the order of `orders`
+alpha_fourier = [1.50e-2, 7.54e-3, 7.54e-3]
+
+seeds = 30                 # runs per configuration, seeds seed_start..seed_start+seeds-1
+seed_start = 1000          # evaluation seeds 1000..1029, disjoint from the tuning studies' 0..29
+episodes = 5000            # episodes per run
+
+out_dir = "results/maze_compare_bases_tuned"

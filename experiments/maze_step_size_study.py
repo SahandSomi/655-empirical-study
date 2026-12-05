@@ -25,16 +25,16 @@ def plot_maze_sensitivity(results: dict[str, np.ndarray], alphas: np.ndarray, li
     """One figure per plotted metric (``PLOTTED_METRICS``); ``results[metric][line, alpha, seed]``, lines are (basis, order)."""
     labels = [basis_label(basis, order) for basis, order in lines]
     subtitle = (f"{len(alphas)} step sizes, {per_decade(alphas)} per decade · "
-                f"{episodes:,} episodes · mean of {format_seeds(seeds)} · 95% CI")
+                f"{episodes:,} episodes · mean of {format_seeds(seeds)}")
     error_0 = initial_error(*maze_truth())
     return {metric: plot_sensitivity(results[metric], alphas, labels, METRICS[metric], subtitle, error_0,
-                                     title="Dyna Maze step-size sensitivity: semi-gradient TD(0)",
+                                     title="Maze step-size sensitivity: semi-gradient TD(0)",
                                      xlabel=XLABEL, legend=LEGEND)[0]
             for metric in PLOTTED_METRICS}
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Dyna Maze step-size study for every basis and order: semi-gradient TD(0).")
+    parser = argparse.ArgumentParser(description="Maze step-size study for every basis and order: semi-gradient TD(0).")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
     parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20],
                         help="basis orders; (order + 1)^2 features each (default: %(default)s)")

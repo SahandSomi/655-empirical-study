@@ -42,7 +42,7 @@ def plot_learning_curves(errors: np.ndarray, labels: list[str], title: str, subt
 def plot_sensitivity(values: np.ndarray, alphas: np.ndarray, labels: list[str], ylabel: str,
                      subtitle: str, initial_error: float, title: str = "Gradient MC step-size sensitivity",
                      xlabel: str = r"Step size $\alpha$ (log scale)", legend: dict | None = None):
-    """One line per label: mean over seeds against alpha (log x), 95% CI band, best alpha marked.
+    """One line per label: mean over seeds against alpha (log x), best alpha marked; no CI band.
 
     ``values[line, alpha, seed]``. The y-axis stops a little above the error of w = 0, so a step size
     that makes learning diverge leaves the top of the plot instead of squashing the rest.
@@ -50,8 +50,7 @@ def plot_sensitivity(values: np.ndarray, alphas: np.ndarray, labels: list[str], 
     """
     fig, ax = plt.subplots(figsize=(7.5, 4.8), facecolor=SURFACE)
     for k, label in enumerate(labels):
-        mean, half = mean_and_ci(values[k], axis=1)
-        ax.fill_between(alphas, mean - half, mean + half, color=COLORS[k], alpha=0.2, linewidth=0)
+        mean = values[k].mean(axis=1)
         ax.plot(alphas, mean, color=COLORS[k], linewidth=2, label=label)
         best = np.nanargmin(mean)
         ax.plot(alphas[best], mean[best], marker="o", markersize=8, color=COLORS[k],

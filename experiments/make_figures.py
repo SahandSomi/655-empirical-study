@@ -56,11 +56,15 @@ def maze_true_value(out_dir: Path) -> None:
     save(fig, out_dir / "maze_true_value.pdf")
 
 
-def maze_learning_curves(npz_path: Path, out_dir: Path) -> None:
+def maze_learning_curves(npz_path: Path, out_dir: Path, name: str = "maze_learning_curves.pdf") -> None:
     data = np.load(npz_path)
     configs = [MazeConfig(str(b), int(o), float(a)) for b, o, a in zip(data["bases"], data["orders"], data["alphas"])]
     fig, _ = plot_maze_comparison(data["errors"], configs, int(data["episodes"]), data["seeds"])
-    save(fig, out_dir / "maze_learning_curves.pdf")
+    save(fig, out_dir / name)
+
+
+def maze_learning_curves_tuned(npz_path: Path, out_dir: Path) -> None:
+    maze_learning_curves(npz_path, out_dir, "maze_learning_curves_tuned.pdf")
 
 
 def maze_step_size(npz_path: Path, out_dir: Path) -> None:
@@ -84,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="output of experiments.step_size_study (default: %(default)s)")
     parser.add_argument("--maze", type=Path, default=Path("results/maze_compare_bases/errors.npz"),
                         help="output of experiments.maze_compare_bases (default: %(default)s)")
+    parser.add_argument("--maze-tuned", type=Path, default=Path("results/maze_compare_bases_tuned/errors.npz"),
+                        help="output of experiments.maze_compare_bases with configs/maze_compare_bases_tuned.toml "
+                             "(default: %(default)s)")
     parser.add_argument("--maze-step-size", type=Path, default=Path("results/maze_step_size_study/results.npz"),
                         help="output of experiments.maze_step_size_study (default: %(default)s)")
     parser.add_argument("--out-dir", type=Path, default=Path("report/figures"), help="output folder (default: %(default)s)")
@@ -94,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
                                (learning_curves_tuned, args.compare_bases_tuned, "compare_bases --config configs/compare_bases_tuned.toml"),
                                (step_size, args.step_size_study, "step_size_study"),
                                (maze_learning_curves, args.maze, "maze_compare_bases"),
+                               (maze_learning_curves_tuned, args.maze_tuned,
+                                "maze_compare_bases --config configs/maze_compare_bases_tuned.toml"),
                                (maze_step_size, args.maze_step_size, "maze_step_size_study")]:
         if path.exists():
             draw(path, args.out_dir)

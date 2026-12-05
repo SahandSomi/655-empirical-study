@@ -11,6 +11,7 @@
 #   make compare-bases-tuned    the same at each basis's best step size from step-size-study (about 2.5 min)
 #   make step-size-study        every basis and order x 31 step sizes, tuning seeds 0-29 (about 1 h 50 min)
 #   make maze-compare-bases     maze: TD(0), Fourier vs polynomial, evaluation seeds 1000-1029 (about 6 min)
+#   make maze-compare-bases-tuned  the same with each (basis, order) at its best step size from maze-step-size-study
 #   make maze-step-size-study   maze: TD(0), both bases x orders 5/10/20 x 41 step sizes, tuning seeds 0-29
 # Groups
 #   make quick                  every experiment with tiny settings into results/quick/ (about 1 min)
@@ -40,7 +41,7 @@ QUICK := --seeds 2 --episodes 30 --workers 2
 
 .DEFAULT_GOAL := help
 .PHONY: help venv install test true-values compare-bases compare-bases-tuned step-size-study \
-        maze-compare-bases maze-step-size-study figures report quick fast all repro clean clean-all
+        maze-compare-bases maze-compare-bases-tuned maze-step-size-study figures report quick fast all repro clean clean-all
 
 help:
 	@$(SYSTEM_PYTHON) -c "import itertools; [print(l[2:]) for l in itertools.takewhile(lambda l: l.startswith('#'), open('Makefile', encoding='utf-8').read().splitlines())]"
@@ -76,6 +77,9 @@ step-size-study:
 maze-compare-bases:
 	$(PYTHON) -m experiments.maze_compare_bases $(ARGS)
 
+maze-compare-bases-tuned:
+	$(PYTHON) -m experiments.maze_compare_bases --config configs/maze_compare_bases_tuned.toml $(ARGS)
+
 maze-step-size-study:
 	$(PYTHON) -m experiments.maze_step_size_study $(ARGS)
 
@@ -98,7 +102,7 @@ quick:
 	$(PYTHON) -m experiments.maze_step_size_study $(QUICK) --orders 3 --alpha-min 1e-3 --alpha-max 1e-1 --alphas-per-decade 1 --out-dir $(QUICK_OUT)/maze_step_size_study
 	$(PYTHON) -m experiments.make_figures --compare-bases $(QUICK_OUT)/compare_bases/errors.npz --compare-bases-tuned $(QUICK_OUT)/compare_bases/errors.npz --step-size-study $(QUICK_OUT)/step_size_study/results.npz --maze $(QUICK_OUT)/maze_compare_bases/errors.npz --maze-step-size $(QUICK_OUT)/maze_step_size_study/results.npz --out-dir $(QUICK_OUT)/report_figures
 
-fast: test true-values compare-bases compare-bases-tuned maze-compare-bases figures
+fast: test true-values compare-bases compare-bases-tuned maze-compare-bases maze-compare-bases-tuned figures
 
 all: fast step-size-study maze-step-size-study
 	$(PYTHON) -m experiments.make_figures

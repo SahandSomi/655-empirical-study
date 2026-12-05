@@ -3,6 +3,7 @@ import matplotlib
 matplotlib.use("Agg")  # headless backend; must be set before pyplot is imported
 
 import numpy as np
+import pytest
 
 from experiments import compare_bases, maze_step_size_study, maze_compare_bases, step_size_study
 from experiments.metrics import auc_and_final, best_step_sizes, log_grid, per_decade, split_summary
@@ -82,6 +83,19 @@ def test_maze_script_writes_results_and_plot(tmp_path):
     assert list(saved["orders"]) == [1, 1, 2, 2]
     np.testing.assert_array_equal(saved["seeds"], [1000, 1001])  # evaluation seeds
     assert (tmp_path / "learning_curves.png").stat().st_size > 0
+
+
+def test_maze_step_sizes_can_differ_by_order(tmp_path, capsys):
+    args = ["--orders", "2", "1", "--alpha-polynomial", "0.02", "0.01", "--alpha-fourier", "0.03",
+            "--seeds", "1", "--episodes", "2", "--workers", "1", "--out-dir", str(tmp_path)]
+    assert maze_compare_bases.main(args) == 0
+    saved = np.load(tmp_path / "errors.npz")
+    assert list(saved["orders"]) == [1, 1, 2, 2]  # sorted, but each alpha stays with the order it was given for
+    np.testing.assert_allclose(saved["alphas"], [0.01, 0.03, 0.02, 0.03])
+    with pytest.raises(SystemExit):
+        maze_compare_bases.main(["--orders", "2", "1", "--alpha-fourier", "1", "2", "3", "--seeds", "1",
+                                 "--episodes", "2", "--workers", "1", "--out-dir", str(tmp_path)])
+    assert "needs 1 value or 2" in capsys.readouterr().err
 
 
 def test_maze_step_size_study_writes_results_and_plots(tmp_path):
