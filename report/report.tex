@@ -7,12 +7,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{caption}
 \usepackage{titlesec}
 \usepackage[round]{natbib}
 \setlength{\bibhang}{0.5in}
 \setlength{\bibsep}{0.4ex}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}
 
 \titleformat*{\section}{\large\bfseries}
 \titlespacing*{\section}{0pt}{1.5ex plus 0.5ex}{0.6ex}
@@ -32,7 +34,7 @@
 
 \begin{center}
   {\large\bfseries Polynomial and Fourier Bases for Linear Value Prediction:\\ the 1000-State Random Walk and a Maze}\\[0.8ex]
-  Sahand Somi \quad CCID:ssomi \quad Study 8 \quad Option 1
+  Sahand Somi \quad CCID: ssomi \quad Study 8 \quad Option 1
 \end{center}
 
 \section*{Part 1: Reproduction}
@@ -143,8 +145,8 @@ size, which grows with the squared feature norm. The conclusions are limited to 
 \bibitem[Konidaris et~al.(2011)]{konidaris2011}
 Konidaris, G., Osentoski, S., \& Thomas, P. (2011).
 \newblock Value function approximation in reinforcement learning using the Fourier basis.
-\newblock In \emph{Proceedings of the Twenty-Fifth AAAI Conference on Artificial Intelligence}
-  (pp.~380--385). AAAI Press.
+\newblock \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, \emph{25}(1), 380--385.
+\newblock \url{https://doi.org/10.1609/aaai.v25i1.7903}
 
 \bibitem[Sutton \& Barto(2018)]{sutton2018}
 Sutton, R.~S., \& Barto, A.~G. (2018).
@@ -258,14 +260,14 @@ that of the untrained estimate.
     each algorithm and basis, the table gives the step size with the lowest mean AUC, that mean with its
     95\% confidence half-width, and the step sizes used in the comparisons on seeds 1000--1029.}
   \label{tab:step-size}
-  \begin{tabular}{llccp{4.3cm}}
+  \begin{tabular}{llcc>{\raggedright\arraybackslash}p{4.3cm}}
     \toprule
     Task and algorithm & Basis & Best $\alpha$ & Mean AUC & $\alpha$ in comparisons \\
     \midrule
     Random walk, gradient MC & Polynomial & $2.0 \times 10^{-4}$ & $0.162 \pm 0.002$
-      & $10^{-4}$ (Part~1, book); $2.0 \times 10^{-4}$ (Figure~\ref{fig:tuned}) \\
+      & ${10^{-4}}$ (Part~1, book); ${2.0 \times 10^{-4}}$ (Figure~\ref{fig:tuned}) \\
     Random walk, gradient MC & Fourier & $7.9 \times 10^{-5}$ & $0.103 \pm 0.002$
-      & $5 \times 10^{-5}$ (Part~1, book); $7.9 \times 10^{-5}$ (Figure~\ref{fig:tuned}) \\
+      & ${5 \times 10^{-5}}$ (Part~1, book); ${7.9 \times 10^{-5}}$ (Figure~\ref{fig:tuned}) \\
     Maze, TD(0) & Polynomial & $1.0 \times 10^{-3}$ & $0.00675 \pm 0.00004$ & $1.0 \times 10^{-3}$ (Part~2) \\
     Maze, TD(0) & Fourier & $7.9 \times 10^{-5}$ & $0.00218 \pm 0.00004$ & $7.9 \times 10^{-5}$ (Part~2) \\
     \bottomrule

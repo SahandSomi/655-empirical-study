@@ -121,7 +121,7 @@ Groups and housekeeping:
 
 | make target | what it does | time |
 |---|---|---|
-| `make quick` | every experiment and figure with tiny settings into `results/quick/` (a smoke test; the plain commands are in the Makefile) | ~30 s |
+| `make quick` | every experiment and figure with tiny settings into `results/quick/` (a smoke test; the plain commands are in the Makefile) | ~1 min |
 | `make fast` | test, true values, the three comparisons, figures | ~15 min |
 | `make all` | test, all five experiments, figures | about 1 h 15 min on a laptop |
 | `make repro` | only the reproducibility and seed-independence tests | ~10 s |
