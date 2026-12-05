@@ -6,7 +6,7 @@ import numpy as np
 
 # Per-run summaries of a sqrt(VE) curve, as computed by auc_and_final, with their axis labels.
 METRICS = {
-    "auc": "Mean $\\sqrt{\\overline{VE}}$ over all episodes",
+    "auc": "AUC: mean $\\sqrt{\\overline{VE}}$ over all episodes",
     "final": "Mean $\\sqrt{\\overline{VE}}$ over the last 10% of episodes",
 }
 

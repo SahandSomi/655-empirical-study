@@ -1,11 +1,12 @@
-# Step-size study for every basis and order: mean sqrt(VE) against a log-spaced grid of step sizes.
-#   python -m experiments.step_size_study
+# Random-walk step-size study: gradient MC, AUC (mean sqrt(VE) over all episodes) against a log-spaced
+# grid of step sizes, for each basis at order 20.
+#   python -m experiments.step_size_study   (or: make step-size-study)
 # Command-line options override these values, e.g. --alphas-per-decade 4 --seeds 10.
-# These defaults are 6 feature maps x 31 step sizes x 30 seeds = 5580 runs (about 1 h 50 min on 6 processes;
-# 1e-5..1e-3, 21 step sizes, took 73 min).
+# The best step size of each basis (printed at the end) goes into configs/compare_bases_tuned.toml.
+# These defaults are 2 feature maps x 31 step sizes x 30 seeds = 1860 runs.
 
 bases = ["polynomial", "fourier"]
-orders = [5, 10, 20]       # each order is run for every basis; up to 3 orders (one colour per line)
+orders = [20]              # the study tunes at order 20 only; the comparisons use that step size at every order
 
 alpha_min = 1e-6           # smallest step size
 alpha_max = 1e-3           # largest step size

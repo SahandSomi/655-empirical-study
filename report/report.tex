@@ -82,20 +82,24 @@ $v_\pi$ attains $\rve < 0.01$ for every basis and order. A plausible, untested e
 conditioning: with $D = \mathrm{diag}(\mu)$, the condition number of $X^\top D X$ is about 10 for
 Fourier but $2.5 \times 10^{7}$ for polynomial order 5, because powers of $\tilde s$ are nearly
 collinear, and gradient descent progresses slowly along directions with small eigenvalues
-\citep[Ch.~3]{nocedal2006}. A step-size study on the disjoint seeds 0--29 showed the same ranking at
-the best step size of each basis (Appendix~\ref{app:step-size-walk}).
+\citep[Ch.~3]{nocedal2006}. A step-size study at order 20 on the disjoint seeds 0--29 and a rerun at
+the resulting step sizes \todo{confirm after the rerun: showed the same ranking}
+(Appendix~\ref{app:step-size-walk}).
 
 \section*{Part 2: Extension: Semi-Gradient TD(0) on a Maze}
 
 \head{Hypothesis} This experiment tests whether the advantage of the Fourier basis persists when
 gradient Monte Carlo is replaced by semi-gradient TD(0) \citep{sutton1988} and the random walk by a
-two-dimensional maze, with the step size tuned separately for each basis and order so that no
-configuration is favoured. The Fourier bases were expected to reach a lower $\rve$ than the polynomial
-bases at every order, because products of powers of two coordinates are even more nearly collinear than
-powers of one, whereas cosine features remain close to orthogonal; if conditioning limits learning, as
-suggested in Part~1, tuning should not remove the gap. Unlike on the random walk, the order was also
-expected to matter for both bases, because the true value rises sharply near the goal, which a
-low-order basis cannot represent accurately.
+two-dimensional maze. As in Part~1, each basis uses a single, unscaled step size at every order, here
+the best value from a step-size study at order 20. The Fourier bases were expected to reach a lower
+$\rve$ than the polynomial bases at every order, because products of powers of two coordinates are even
+more nearly collinear than powers of one, whereas cosine features remain close to orthogonal. The order
+was also expected to matter for both bases, because the true value rises sharply near the goal, which a
+low-order basis cannot represent accurately. One effect of tuning at order 20 was anticipated: the
+squared length of a feature vector, which scales the change produced by one update, grows with the
+number of features, from an average of about 21 at order 5 to 246 at order 20 for the Fourier basis.
+A step size suited to order 20 was therefore expected to make lower orders, and the Fourier basis in
+particular, learn more slowly than they would at their own best step size.
 
 \head{Experimental setup} The maze \citep[Example~8.1]{sutton2018} is a gridworld with obstacles
 through which an agent moves at random until it reaches a goal; the task is to estimate the discounted
@@ -105,38 +109,30 @@ equal probability; a move into a wall or the boundary leaves the agent in place.
 S and ends on entering G, which yields a reward of $+1$; all other rewards are 0, and $\gamma = 0.95$.
 
 The algorithm is semi-gradient TD(0) with linear function approximation:
-$\w \leftarrow \w + \alpha_n\,[R_{t+1} + \gamma \hat v(S_{t+1}, \w) - \hat v(S_t, \w)]\,\x(S_t)$
+$\w \leftarrow \w + \alpha\,[R_{t+1} + \gamma \hat v(S_{t+1}, \w) - \hat v(S_t, \w)]\,\x(S_t)$
 after every step, with $\hat v(\mathrm{G}) = 0$ and zero initial weights. With cells scaled to
 $\mathbf{s} \in [0, 1]^2$, the features are $\prod_j s_j^{c_j}$ (polynomial) and
 $\cos(\pi\,\mathbf{c}^\top \mathbf{s})$ (Fourier) for $\mathbf{c} \in \{0, \dots, n\}^2$, with
-$n = 5$, 10 and 20 (36, 121 and 441 features). The step size is normalised,
-$\alpha_n = \alpha / \mathbb{E}_\mu[\x^\top \x]$ \citep[Eq.~9.19]{sutton2018}, and $\alpha$ for each
-basis and order is the value with the lowest area under the learning curve in a step-size study on
-seeds 0--29 (Appendix~\ref{app:step-size}, Table~\ref{tab:step-size}). Each configuration was then run
-for 30 independent runs of 5000 episodes on fresh seeds 1000--1029, and $\rve$ was measured as in
-Part~1, with $v_\pi$ from solving $(I - \gamma P)\,v = r$.
+$n = 5$, 10 and 20 (36, 121 and 441 features). The step size of each basis is the value with the lowest
+area under the learning curve at order 20 in a step-size study on seeds 0--29
+(Appendix~\ref{app:step-size}): $\alpha = \todo{polynomial}$ for polynomial and
+$\alpha = \todo{Fourier}$ for Fourier, used at every order. Each configuration was run for 30
+independent runs of 5000 episodes on fresh seeds 1000--1029, and $\rve$ was measured as in Part~1, with
+$v_\pi$ from solving $(I - \gamma P)\,v = r$.
 
-\head{Result description} At every order, the Fourier basis ended with a lower error than the
-polynomial basis, and higher orders reduced the error of both bases
-(Figure~\ref{fig:maze-learning-curves}). Each point is the mean $\rve$ over the 30 runs, with a 95\%
-confidence band. All curves began near 0.018, the error of the zero weights. At order 5, Fourier was
-lower at every episode; at orders 10 and 20, polynomial was lower for the first 44 and 81 episodes and
-Fourier thereafter. Over the last 500 episodes, the mean error of Fourier versus polynomial was 0.0065 versus 0.0120,
-0.0010 versus 0.0072 and 0.0009 versus 0.0046 at orders 5, 10 and 20 (95\% half-widths
-$\le 0.0001$), a polynomial error 1.9, 7.3 and 5.1 times larger.
+\head{Result description} \todo{Write after the maze comparison has been run. Open with a one-sentence
+summary of Figure~\ref{fig:maze-learning-curves}. Then state that each point is the mean $\rve$ over 30
+runs with a 95\% band; that all curves start near 0.018, the error of the zero weights; the episode
+after which Fourier stays below polynomial at each order; the final $\rve$ (last 500 episodes) of each
+basis and order, with 95\% half-widths; and the ratios polynomial/Fourier.}
 
-\head{Result discussion} The results largely support the hypothesis: Fourier ended lower at every order
-and order mattered for both bases, although polynomial led briefly at orders 10 and 20, which is
-consistent with the smaller tuned Fourier step sizes there. The gap again does not appear to arise from
-representation. At orders 10 and 20, both bases have more features than states, and the TD fixed
-point, to which linear TD(0) converges under suitable step sizes \citep{tsitsiklis1997}, has
-$\rve \approx 0$ for both, yet polynomial ended 5--7 times higher. At order 5, Fourier appears
-representation-limited (fixed-point error 0.0064 against a final 0.0065), whereas the polynomial fixed
-point (0.0007) lies far below its final 0.0120. Conditioning remains a plausible, untested explanation:
-at order 5, where $X^\top D X$ has full rank for both bases, its condition number is about $10^{4}$ for
-Fourier and $10^{15}$ for polynomial. Polynomial was also less robust, diverging at large step sizes
-(Appendix~\ref{app:step-size-maze}), and a comparison with one step size per basis gave the same
-ranking (Appendix~\ref{app:maze-pilot}). Only one maze and policy were studied.
+\head{Result discussion} \todo{Write after the maze comparison has been run. State whether the results
+support the hypothesis, including the anticipated slowdown at lower orders. Results-independent facts
+available for the argument: at orders 10 and 20 both bases have more features than the maze has states,
+and the TD fixed point \citep{tsitsiklis1997} has $\rve \approx 0$ for both bases; at order 5 the
+fixed-point $\rve$ is 0.0064 (Fourier) and 0.0007 (polynomial); at order 5, where $X^\top D X$ has full
+rank for both bases, its condition number is about $10^{4}$ (Fourier) and $10^{15}$ (polynomial).
+End with the limitation that only one maze and policy were studied.}
 
 % ---------------------------------------------------------------------------------------------
 % References, figures and the step-size studies follow the two pages of main text.
@@ -205,14 +201,14 @@ Tsitsiklis, J.~N., \& Van~Roy, B. (1997).
   \label{fig:maze}
 
   \vspace{3ex}
-  \includegraphics[width=0.82\textwidth]{maze_learning_curves_tuned.pdf}
+  \includegraphics[width=0.82\textwidth]{maze_learning_curves.pdf}
   \caption{Part~2: learning curves of semi-gradient TD(0) on the maze with two-dimensional polynomial
-    and Fourier bases of orders 5, 10 and 20, each at its own best normalised step size from the
-    step-size study (Table~\ref{tab:step-size}; values in the legend). The agent uses the step size
-    $\alpha / \mathbb{E}_\mu[\x^\top \x]$, zero initial weights and $\gamma = 0.95$. Each curve is the
-    mean $\rve$ after each episode over 30 independent runs of 5000 episodes on seeds 1000--1029,
-    which are disjoint from the seeds 0--29 used to select the step sizes. Shaded regions are 95\%
-    confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
+    and Fourier bases of orders 5, 10 and 20. Each basis uses, at every order, its best step size at
+    order 20 from the step-size study (Table~\ref{tab:step-size}): $\alpha = \todo{polynomial}$ for the
+    polynomial bases and $\alpha = \todo{Fourier}$ for the Fourier bases, with zero initial weights and
+    $\gamma = 0.95$. Each curve is the mean $\rve$ after each episode over 30 independent runs of 5000
+    episodes on seeds 1000--1029, which are disjoint from the seeds 0--29 used to select the step sizes.
+    Shaded regions are 95\% confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
   \label{fig:maze-learning-curves}
 \end{figure}
 
@@ -224,20 +220,18 @@ Tsitsiklis, J.~N., \& Van~Roy, B. (1997).
 
 \subsection{Experimental setup}
 
-The step size of every basis and order was selected by a parameter study conducted separately for each
-task. For the random walk, 31 step sizes were spaced evenly on a logarithmic scale from $10^{-6}$ to
-$10^{-3}$; for the maze, 41 normalised step sizes were spaced evenly on a logarithmic scale from
-$3 \times 10^{-5}$ to 0.3. Both grids contain 10 values per factor of ten, and the best value of every
-configuration lies in the interior of its grid. Each combination of basis, order and step size was run
-for 30 independent runs of 5000 episodes on seeds 0--29, with all other settings as in the
-corresponding main experiment. The best step size of a configuration is the one that minimises the
-mean area under the learning curve (AUC, Section~\ref{app:auc}) over the 30 runs. Because a step size
-selected on a set of runs is optimistically biased on those runs, every comparison at a selected step
-size was rerun on the disjoint seeds 1000--1029. The maze comparison of Part~2 used the selected values
-rounded to three significant figures; the random-walk rerun (Figure~\ref{fig:tuned}) used
-$1.89 \times 10^{-4}$ (polynomial) and $7.54 \times 10^{-5}$ (Fourier), approximately 5\% below the
-grid optima. Table~\ref{tab:step-size} lists the selected step sizes and the step sizes used in every
-comparison.
+The step size of each algorithm--feature combination was selected by a parameter study at order 20,
+for both feature types, conducted separately for the reproduction (gradient Monte Carlo on the random
+walk) and the extension (semi-gradient TD(0) on the maze). For the random walk, 31 step sizes were
+spaced evenly on a logarithmic scale from $10^{-6}$ to $10^{-3}$; for the maze, 41 step sizes were
+spaced evenly on a logarithmic scale from $10^{-6}$ to $10^{-2}$. Both grids contain 10 values per
+factor of ten. In both tasks the agent uses the step size as given, without scaling. Each combination of
+basis and step size was run for 30 independent runs of 5000 episodes on seeds 0--29, with all other
+settings as in the corresponding main experiment. The best step size of a basis is the one that
+minimises the mean area under the learning curve (AUC, Section~\ref{app:auc}) over the 30 runs. That
+step size was then used at every order (5, 10 and 20) in a comparison on the disjoint seeds 1000--1029,
+because a step size selected on a set of runs is optimistically biased on those runs.
+Table~\ref{tab:step-size} lists the selected step sizes and the step sizes used in every comparison.
 
 \subsection{Calculation of the area under the learning curve}
 \label{app:auc}
@@ -261,36 +255,20 @@ that of the untrained estimate.
 \begin{table}[!h]
   \centering
   \small
-  \caption{Results of the step-size studies (30 runs on seeds 0--29 per step size). For each task,
-    basis and order, the table gives the step size with the lowest mean AUC and that mean, the step size
-    used in the main-text comparison and its mean AUC in the same study, and the step size used in the
-    additional comparison in this appendix. Maze step sizes are normalised: the agent uses
-    $\alpha / \mathbb{E}_\mu[\x^\top \x]$. Random-walk entries for the book's step sizes are read at the
-    nearest grid value. The 95\% confidence half-widths of the means are at most 0.002 for the random
-    walk and $3 \times 10^{-5}$ for the maze.}
+  \caption{Results of the step-size studies at order 20 (30 runs on seeds 0--29 per step size). For
+    each algorithm and basis, the table gives the step size with the lowest mean AUC, that mean with its
+    95\% confidence half-width, and the step sizes used in the comparisons on seeds 1000--1029.}
   \label{tab:step-size}
-  \begin{tabular}{lrccccc}
+  \begin{tabular}{llccp{4.3cm}}
     \toprule
-    & & \multicolumn{2}{c}{Best step size} & \multicolumn{2}{c}{Main-text comparison}
-      & Appendix comparison \\
-    \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-7}
-    Basis & Order & $\alpha$ & Mean AUC & $\alpha$ & Mean AUC & $\alpha$ \\
+    Task and algorithm & Basis & Best $\alpha$ & Mean AUC & $\alpha$ in comparisons \\
     \midrule
-    \multicolumn{7}{l}{\emph{1000-state random walk, gradient Monte Carlo (Part~1)}} \\
-    Polynomial & 5  & $2.0 \times 10^{-4}$ & 0.166 & $1.0 \times 10^{-4}$ & 0.174 & $1.89 \times 10^{-4}$ \\
-    Polynomial & 10 & $2.0 \times 10^{-4}$ & 0.163 & $1.0 \times 10^{-4}$ & 0.177 & $1.89 \times 10^{-4}$ \\
-    Polynomial & 20 & $2.0 \times 10^{-4}$ & 0.162 & $1.0 \times 10^{-4}$ & 0.175 & $1.89 \times 10^{-4}$ \\
-    Fourier    & 5  & $7.9 \times 10^{-5}$ & 0.100 & $5.0 \times 10^{-5}$ & 0.108 & $7.54 \times 10^{-5}$ \\
-    Fourier    & 10 & $7.9 \times 10^{-5}$ & 0.102 & $5.0 \times 10^{-5}$ & 0.110 & $7.54 \times 10^{-5}$ \\
-    Fourier    & 20 & $7.9 \times 10^{-5}$ & 0.103 & $5.0 \times 10^{-5}$ & 0.111 & $7.54 \times 10^{-5}$ \\
-    \midrule
-    \multicolumn{7}{l}{\emph{Maze, semi-gradient TD(0), normalised step sizes (Part~2)}} \\
-    Polynomial & 5  & $5.99 \times 10^{-4}$ & 0.0123 & $5.99 \times 10^{-4}$ & 0.0123 & $4.75 \times 10^{-3}$ \\
-    Polynomial & 10 & $1.89 \times 10^{-3}$ & 0.0079 & $1.89 \times 10^{-3}$ & 0.0079 & $4.75 \times 10^{-3}$ \\
-    Polynomial & 20 & $3.00 \times 10^{-3}$ & 0.0054 & $3.00 \times 10^{-3}$ & 0.0054 & $4.75 \times 10^{-3}$ \\
-    Fourier    & 5  & $1.50 \times 10^{-2}$ & 0.0069 & $1.50 \times 10^{-2}$ & 0.0069 & $2.38 \times 10^{-2}$ \\
-    Fourier    & 10 & $7.54 \times 10^{-3}$ & 0.0014 & $7.54 \times 10^{-3}$ & 0.0014 & $2.38 \times 10^{-2}$ \\
-    Fourier    & 20 & $7.54 \times 10^{-3}$ & 0.0013 & $7.54 \times 10^{-3}$ & 0.0013 & $2.38 \times 10^{-2}$ \\
+    Random walk, gradient MC & Polynomial & $2.0 \times 10^{-4}$ & $0.162 \pm 0.002$
+      & $10^{-4}$ (Part~1, book); $2.0 \times 10^{-4}$ (Figure~\ref{fig:tuned}) \\
+    Random walk, gradient MC & Fourier & $7.9 \times 10^{-5}$ & $0.103 \pm 0.002$
+      & $5 \times 10^{-5}$ (Part~1, book); $7.9 \times 10^{-5}$ (Figure~\ref{fig:tuned}) \\
+    Maze, TD(0) & Polynomial & \todo{} & \todo{} & \todo{} (Part~2) \\
+    Maze, TD(0) & Fourier & \todo{} & \todo{} & \todo{} (Part~2) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -298,79 +276,54 @@ that of the untrained estimate.
 \subsection{Random walk: gradient Monte Carlo}
 \label{app:step-size-walk}
 
-Figure~\ref{fig:step-size} shows that the best step size did not depend on the order and that, at the
-same order, the Fourier basis attained a lower mean AUC than the polynomial basis at every step size up
-to $6.3 \times 10^{-4}$. The best step size was $2.0 \times 10^{-4}$ for every polynomial basis and
-$7.9 \times 10^{-5}$ for every Fourier basis, with mean AUC of 0.162--0.166 and 0.100--0.103,
-respectively. The step sizes of the book, used in Part~1, are one half and approximately two thirds of
-these values and gave a mean AUC 5--9\% higher. No run diverged within the tested range. When the
-Part~1 comparison was rerun on seeds 1000--1029 with step sizes close to these optima
-(Figure~\ref{fig:tuned}), every Fourier curve again remained below every polynomial curve at every
-episode, with mean AUC of 0.102--0.105 for Fourier and 0.164--0.167 for polynomial. The ranking
-reported in Part~1 therefore does not depend on the step sizes taken from the book.
+Figure~\ref{fig:step-size} shows that, at order 20, the Fourier basis attained a lower mean AUC than the
+polynomial basis at every step size up to $6.3 \times 10^{-4}$. The best step size was
+$2.0 \times 10^{-4}$ for the polynomial basis and $7.9 \times 10^{-5}$ for the Fourier basis, with mean
+AUC of 0.162 and 0.103, respectively. The step sizes of the book, used in Part~1, are one half and
+approximately two thirds of these values. No run diverged within the tested range. \todo{After the
+rerun: when the Part~1 comparison was repeated on seeds 1000--1029 with these step sizes at every order
+(Figure~\ref{fig:tuned}), state whether every Fourier curve remained below every polynomial curve, and
+give the mean AUC range of each basis.}
 
 \subsection{Maze: semi-gradient TD(0)}
 \label{app:step-size-maze}
 
-Figure~\ref{fig:maze-step-size} shows that the best normalised step size of the polynomial basis
-depended on the order and that only the polynomial basis diverged within the tested range. The best
-step size was $5.99 \times 10^{-4}$, $1.89 \times 10^{-3}$ and $3.00 \times 10^{-3}$ for polynomial
-orders 5, 10 and 20 (mean AUC 0.0123, 0.0079 and 0.0054), and $1.50 \times 10^{-2}$,
-$7.54 \times 10^{-3}$ and $7.54 \times 10^{-3}$ for Fourier (0.0069, 0.0014 and 0.0013). Normalisation
-by $\mathbb{E}_\mu[\x^\top \x]$ therefore did not yield one step size suitable for every order. At each
-order, the Fourier basis attained a lower mean AUC than the polynomial basis at every step size from
-$6.0 \times 10^{-4}$ upward, whereas the polynomial basis was lower at the smallest step sizes, where
-the Fourier estimate changed little from its initial value. The mean AUC of the polynomial basis rose
-above the error of the zero initial weights (0.0176) from $\alpha \approx 0.02$--0.04, and every run
-diverged at $\alpha \ge 0.12$ for order 10 and $\alpha \ge 0.038$ for order 20; no Fourier run
-diverged.
+\todo{After the maze study: open with a one-sentence summary of Figure~\ref{fig:maze-step-size}; give
+the best step size and mean AUC of each basis; state the range of step sizes over which Fourier is lower;
+and state the step sizes from which the mean AUC rises above the zero-weight error (0.0176) or every run
+diverges.}
 
-A per-state argument accounts for most of this divergence. A TD(0) update in state $s$ changes
-$\hat v(s, \w)$ by $\alpha\,\delta\,\|\x(s)\|^2 / \mathbb{E}_\mu[\x^\top \x]$, where $\delta$ is the TD
-error, so the update overshoots when $\alpha\,\|\x(s)\|^2 / \mathbb{E}_\mu[\x^\top \x]$ exceeds 1 and
-increases the error in $s$ when it exceeds 2. The normalisation therefore suits a typical state but not
-the state with the largest feature norm. For the polynomial bases, that state is the cell whose scaled
-coordinates are both 1, where every feature equals 1; there, $\|\x(s)\|^2$ is 16.5, 40 and 92 times
-$\mathbb{E}_\mu[\x^\top \x]$ at orders 5, 10 and 20, so the critical value of 2 is reached at
-$\alpha \approx 0.12$, 0.050 and 0.022, respectively. For the Fourier bases, the ratio does not exceed
-1.8, and the corresponding threshold of approximately 1.1 lies outside the tested range. These
-thresholds are approximate, because a TD update also changes the estimates of other states; polynomial
-order 5, for example, did not diverge at any tested step size.
-
-\subsection{Maze: comparison with one step size per basis}
-\label{app:maze-pilot}
-
-Before the full study was completed, the Part~2 comparison was run with a single normalised step size
-per basis, $4.75 \times 10^{-3}$ for polynomial and $2.38 \times 10^{-2}$ for Fourier, which were the
-best values in a pilot study at order 20 with 1000 episodes per run (Figure~\ref{fig:maze-pilot}; seeds
-1000--1029). The ranking was the same as in Part~2. The polynomial curve was lower only during the
-first 7, 11 and 21 episodes at orders 5, 10 and 20, and the final error (last 500 episodes) of Fourier
-versus polynomial was 0.0067 versus 0.0120, 0.0018 versus 0.0075 and 0.0016 versus 0.0047. These
-ratios of 1.8, 4.2 and 2.9 are smaller than those obtained with the tuned step sizes (1.9, 7.3 and 5.1),
-mainly because tuning reduced the final Fourier error at orders 10 and 20 by 43--44\%, whereas it
-changed the final polynomial error by at most 4\%. The pilot step sizes therefore favoured the
-polynomial basis relative to per-order tuning.
+A per-state argument indicates where divergence can be expected. A TD(0) update in state $s$ changes
+$\hat v(s, \w)$ by $\alpha\,\delta\,\|\x(s)\|^2$, where $\delta$ is the TD error, so the update
+overshoots when $\alpha\,\|\x(s)\|^2$ exceeds 1 and increases the error in $s$ when it exceeds 2. At
+order 20, the largest squared feature norm is the number of features, 441, for both bases: every
+polynomial feature equals 1 at the cell whose scaled coordinates are both 1, and every Fourier feature
+equals 1 at the cell whose scaled coordinates are both 0. The critical value of 2 is therefore reached
+near $\alpha \approx 2/441 \approx 4.5 \times 10^{-3}$ for both bases. The bases differ in their typical
+squared norm under $\mu$, about 246 for Fourier but 4.8 for polynomial, so the Fourier basis needs a
+much smaller step size to make updates of a given size in typical states. This threshold is
+approximate, because a TD update also changes the estimates of other states. \todo{Compare this
+threshold with the observed onset of divergence.}
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=0.82\textwidth]{step_size_auc.pdf}
   \caption{Step-size study of gradient Monte Carlo on the 1000-state random walk for polynomial and
-    Fourier bases of orders 5, 10 and 20: mean AUC (mean $\rve$ over all 5000 episodes of a run)
-    against the step size. Each line uses 31 step sizes spaced evenly on a logarithmic scale from
-    $10^{-6}$ to $10^{-3}$ (10 per factor of ten), with 30 independent runs (seeds 0--29) per step size,
-    zero initial weights and $\gamma = 1$. Lines are means over the 30 runs; dots mark the step size with
-    the lowest mean for each line. The vertical axis stops at 1.1 times the error of the zero initial
-    weights.}
+    Fourier bases of order 20: mean AUC (mean $\rve$ over all 5000 episodes of a run) against the step
+    size. Each line uses 31 step sizes spaced evenly on a logarithmic scale from $10^{-6}$ to $10^{-3}$
+    (10 per factor of ten), with 30 independent runs (seeds 0--29) per step size, zero initial weights
+    and $\gamma = 1$. Lines are means over the 30 runs; dots mark the step size with the lowest mean for
+    each line. The vertical axis stops at 1.1 times the error of the zero initial weights.}
   \label{fig:step-size}
 
   \vspace{3ex}
   \includegraphics[width=0.82\textwidth]{learning_curves_tuned.pdf}
-  \caption{Gradient Monte Carlo on the 1000-state random walk with each basis near its best step size
-    from Figure~\ref{fig:step-size}: $\alpha = 1.89 \times 10^{-4}$ for the polynomial bases and
-    $\alpha = 7.54 \times 10^{-5}$ for the Fourier bases, zero initial weights and $\gamma = 1$. Each
-    curve is the mean $\rve$ after each episode over 30 independent runs of 5000 episodes on seeds
-    1000--1029, which are disjoint from the seeds 0--29 used to select the step sizes. Shaded regions
-    are 95\% confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
+  \caption{Gradient Monte Carlo on the 1000-state random walk with each basis, at every order, at its
+    best step size at order 20 from Figure~\ref{fig:step-size}: $\alpha = 2.0 \times 10^{-4}$ for the
+    polynomial bases and $\alpha = 7.9 \times 10^{-5}$ for the Fourier bases, zero initial weights and
+    $\gamma = 1$. Each curve is the mean $\rve$ after each episode over 30 independent runs of 5000
+    episodes on seeds 1000--1029, which are disjoint from the seeds 0--29 used to select the step sizes.
+    Shaded regions are 95\% confidence intervals ($\pm 1.96$ standard errors over the 30 runs).}
   \label{fig:tuned}
 \end{figure}
 
@@ -378,24 +331,13 @@ polynomial basis relative to per-order tuning.
   \centering
   \includegraphics[width=0.82\textwidth]{maze_step_size_auc.pdf}
   \caption{Step-size study of semi-gradient TD(0) on the maze for two-dimensional polynomial and
-    Fourier bases of orders 5, 10 and 20: mean AUC (mean $\rve$ over all 5000 episodes of a run)
-    against the normalised step size. The agent uses $\alpha / \mathbb{E}_\mu[\x^\top \x]$, with 41
-    values of $\alpha$ spaced evenly on a logarithmic scale from $3 \times 10^{-5}$ to 0.3 (10 per
-    factor of ten), zero initial weights and $\gamma = 0.95$. Each step size has 30 independent runs
-    (seeds 0--29). Lines are means over the 30 runs; dots mark the step size with the lowest mean for
-    each line. The vertical axis stops at 1.1 times the error of the zero initial weights; a line that
-    leaves the top of the plot indicates divergence.}
+    Fourier bases of order 20 (441 features): mean AUC (mean $\rve$ over all 5000 episodes of a run)
+    against the step size. Each line uses 41 step sizes spaced evenly on a logarithmic scale from
+    $10^{-6}$ to $10^{-2}$ (10 per factor of ten), with 30 independent runs (seeds 0--29) per step size,
+    zero initial weights and $\gamma = 0.95$. Lines are means over the 30 runs; dots mark the step size
+    with the lowest mean for each line. The vertical axis stops at 1.1 times the error of the zero
+    initial weights; a line that leaves the top of the plot indicates divergence.}
   \label{fig:maze-step-size}
-
-  \vspace{3ex}
-  \includegraphics[width=0.82\textwidth]{maze_learning_curves.pdf}
-  \caption{Semi-gradient TD(0) on the maze with one normalised step size per basis, taken from a
-    pilot study at order 20: $\alpha = 4.75 \times 10^{-3}$ for the polynomial bases and
-    $\alpha = 2.38 \times 10^{-2}$ for the Fourier bases, zero initial weights and $\gamma = 0.95$. Each
-    curve is the mean $\rve$ after each episode over 30 independent runs of 5000 episodes on seeds
-    1000--1029. Shaded regions are 95\% confidence intervals ($\pm 1.96$ standard errors over the 30
-    runs).}
-  \label{fig:maze-pilot}
 \end{figure}
 
 \end{document}

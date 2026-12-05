@@ -14,7 +14,7 @@ from experiments.runs import BASIS_NAMES, MazeConfig, basis_label, maze_truth, r
 from plotting.curves import plot_sensitivity
 from plotting.style import COLORS, format_seeds, save_figure
 
-XLABEL = r"Normalized step size $\alpha$ (log scale)"  # the agent uses alpha / E_mu[x.x]
+XLABEL = r"Step size $\alpha$ (log scale)"
 # Legend in two small columns (one per basis), its top-right corner at 69% of the plot's width: in the
 # empty space above the curves, left of the polynomial lines rising at large step sizes.
 LEGEND = dict(bbox_to_anchor=(0.69, 1.0), ncol=2, fontsize=8.5, columnspacing=1.0, handlelength=1.5)
@@ -34,12 +34,12 @@ def plot_maze_sensitivity(results: dict[str, np.ndarray], alphas: np.ndarray, li
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Maze step-size study for every basis and order: semi-gradient TD(0).")
+    parser = argparse.ArgumentParser(description="Maze step-size study: semi-gradient TD(0), each basis at order 20 by default.")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
-    parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20],
+    parser.add_argument("--orders", type=int, nargs="+", default=[20],
                         help="basis orders; (order + 1)^2 features each (default: %(default)s)")
-    parser.add_argument("--alpha-min", type=float, default=3e-5, help="smallest normalized step size (default: %(default)s)")
-    parser.add_argument("--alpha-max", type=float, default=0.3, help="largest normalized step size (default: %(default)s)")
+    parser.add_argument("--alpha-min", type=float, default=1e-6, help="smallest step size (default: %(default)s)")
+    parser.add_argument("--alpha-max", type=float, default=1e-2, help="largest step size (default: %(default)s)")
     parser.add_argument("--alphas-per-decade", type=int, default=10, help="grid points per factor of 10 (default: %(default)s)")
     add_run_args(parser, seed_start=TUNING_SEED_START, episodes=5000, out_dir="results/maze_step_size_study")
     args = parse_args(parser, argv, "maze_step_size_study.toml")

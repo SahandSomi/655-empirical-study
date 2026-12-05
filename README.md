@@ -5,8 +5,10 @@ Linear value prediction with polynomial and Fourier features on two tasks from S
 - **Part 1, reproduction:** gradient Monte Carlo on the **1000-state random walk** (Example 9.1),
   reproducing Figure 9.5.
 - **Part 2, extension:** semi-gradient TD(0) on the **maze** of Example 8.1 under the equiprobable
-  random policy, with two-dimensional bases and the step size of each basis and order selected by a
-  step-size study.
+  random policy, with two-dimensional bases.
+
+In both parts, the step size of each basis is chosen by a step-size study at order 20 (AUC of the
+per-episode √VE against α) and then used at every order in a comparison on fresh seeds.
 
 True values come from dynamic programming. Runs over seeds, step sizes and feature maps are run in
 parallel processes. The write-up is `report/report.tex`. All results are saved in `results/` and
@@ -66,12 +68,11 @@ figure, both as a PDF for the report and as the PNG the experiment script writes
 |---|---|---|---|
 | random-walk true value | `random_walk_true_value.pdf` | `results/figures/random_walk_true_value.png` | computed (no results needed) |
 | random-walk learning curves (book's α) | `learning_curves.pdf` | `results/compare_bases/learning_curves.png` | `results/compare_bases/errors.npz` |
-| random-walk learning curves (tuned α) | `learning_curves_tuned.pdf` | `results/compare_bases_tuned/learning_curves.png` | `results/compare_bases_tuned/errors.npz` |
-| random-walk step-size study | `step_size_auc.pdf` | `results/step_size_study/step_size_auc.png` | `results/step_size_study/results.npz` |
+| random-walk learning curves (order-20 best α) | `learning_curves_tuned.pdf` | `results/compare_bases_tuned/learning_curves.png` | `results/compare_bases_tuned/errors.npz` |
+| random-walk step-size study (order 20) | `step_size_auc.pdf` | `results/step_size_study/step_size_auc.png` | `results/step_size_study/results.npz` |
 | maze true value and μ | `maze_true_value.pdf` | `results/figures/maze_true_value.png` | computed (no results needed) |
-| maze learning curves | `maze_learning_curves.pdf` | `results/maze_compare_bases/learning_curves.png` | `results/maze_compare_bases/errors.npz` |
-| maze learning curves (tuned α per order) | `maze_learning_curves_tuned.pdf` | `results/maze_compare_bases_tuned/learning_curves.png` | `results/maze_compare_bases_tuned/errors.npz` |
-| maze step-size study | `maze_step_size_auc.pdf` | `results/maze_step_size_study/step_size_auc.png` | `results/maze_step_size_study/results.npz` |
+| maze learning curves (order-20 best α) | `maze_learning_curves.pdf` | `results/maze_compare_bases/learning_curves.png` | `results/maze_compare_bases/errors.npz` |
+| maze step-size study (order 20) | `maze_step_size_auc.pdf` | `results/maze_step_size_study/step_size_auc.png` | `results/maze_step_size_study/results.npz` |
 
 With the pinned versions in `requirements.txt`, a fresh install redraws the committed figures pixel
 for pixel; other matplotlib versions give the same plots with slightly different font rendering.
@@ -82,18 +83,18 @@ Options such as `--out-dir` and `--compare-bases PATH` redraw from other folders
 ## Rerunning the experiments
 
 Each experiment reads its settings from a TOML file in `configs/` and saves a results file, a
-`manifest.json` and its plot in `results/<experiment>/`. Times are the ones recorded in each
-`manifest.json`: the comparisons used 6 worker processes on an 8-CPU Windows laptop, the two
-step-size studies 62 workers on a 64-CPU Linux machine. On a laptop the step-size studies take hours.
+`manifest.json` and its plot in `results/<experiment>/`. Times are for 6 worker processes on an
+8-CPU Windows laptop; each `manifest.json` records the actual duration. Run the two step-size studies
+first: each prints the best α of each basis ("best alpha (auc)"), which goes into
+`configs/compare_bases_tuned.toml` and `configs/maze_compare_bases.toml` before the comparisons.
 
 | make target | plain command | what it runs | seeds | time |
 |---|---|---|---|---|
 | `make compare-bases` | `python -m experiments.compare_bases` | random walk, Fourier vs polynomial, orders 5/10/20, book's α (Figure 9.5) | 1000–1029 | 3 min |
-| `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | the same at α near each basis's best (1.89×10⁻⁴ polynomial, 7.54×10⁻⁵ Fourier) | 1000–1029 | 3 min |
-| `make step-size-study` | `python -m experiments.step_size_study` | random walk, every basis and order × 31 α from 10⁻⁶ to 10⁻³ | 0–29 | 6 min (62 workers) |
-| `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze, TD(0), Fourier vs polynomial, orders 5/10/20 | 1000–1029 | 35 min |
-| `make maze-compare-bases-tuned` | `python -m experiments.maze_compare_bases --config configs/maze_compare_bases_tuned.toml` | the same with each basis and order at its own best α | 1000–1029 | 31 min |
-| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze, every basis and order × 41 normalized α from 3×10⁻⁵ to 0.3 | 0–29 | 2 h (62 workers) |
+| `make step-size-study` | `python -m experiments.step_size_study` | random walk, both bases at order 20 × 31 α from 10⁻⁶ to 10⁻³ | 0–29 | ~40 min |
+| `make compare-bases-tuned` | `python -m experiments.compare_bases --config configs/compare_bases_tuned.toml` | random walk, orders 5/10/20, each basis at its order-20 best α | 1000–1029 | 3 min |
+| `make maze-step-size-study` | `python -m experiments.maze_step_size_study` | maze, TD(0), both bases at order 20 × 41 α from 10⁻⁶ to 10⁻² | 0–29 | ~1 h 40 min |
+| `make maze-compare-bases` | `python -m experiments.maze_compare_bases` | maze, TD(0), orders 5/10/20, each basis at its order-20 best α | 1000–1029 | 35 min |
 | `make true-values` | `python -m env.plot_random_walk` and `python -m env.plot_maze` | only the two true-value PNGs | | seconds |
 
 Groups and housekeeping:
@@ -101,8 +102,8 @@ Groups and housekeeping:
 | make target | what it does | time |
 |---|---|---|
 | `make quick` | every experiment and figure with tiny settings into `results/quick/` (a smoke test; the plain commands are in the Makefile) | ~30 s |
-| `make fast` | test, true values, the four comparisons, figures | ~75 min |
-| `make all` | test, all six experiments, figures | many hours on a laptop |
+| `make fast` | test, true values, the three comparisons, figures | ~45 min |
+| `make all` | test, all five experiments, figures | about 3 h on a laptop |
 | `make repro` | only the reproducibility and seed-independence tests | ~10 s |
 | `make clean` | delete `results/quick/` | |
 | `make clean-all` | delete all of `results/` (restore it with `git checkout -- results`) and every `__pycache__` | |
@@ -121,38 +122,30 @@ processes (default: CPU count − 2). The environments themselves are defined in
 "Final" is the mean √VE over the last 10% of episodes (the last 500 of 5000), and "mean" is the mean
 √VE over all episodes, each averaged over 30 seeds. The report discusses these results.
 
-**Random walk, gradient Monte Carlo** (seeds 1000–1029). Book's α = 10⁻⁴ polynomial, 5×10⁻⁵ Fourier;
-tuned α = 1.89×10⁻⁴ and 7.54×10⁻⁵:
+**Step-size design.** Each step-size study tunes each basis at order 20 only (tuning seeds 0–29),
+scoring every α by its AUC: the mean √VE over all episodes. Each comparison then uses that basis's
+order-20 best α at every order (5, 10, 20) on the evaluation seeds 1000–1029. Both tasks use plain
+step sizes: the agent applies α as given.
 
-| basis | order | final, book's α | mean, book's α | final, tuned α | mean, tuned α |
-|---|---|---|---|---|---|
-| polynomial | 5 | 0.131 | 0.175 | 0.131 | 0.167 |
-| polynomial | 10 | 0.126 | 0.178 | 0.122 | 0.165 |
-| polynomial | 20 | 0.121 | 0.175 | 0.125 | 0.164 |
-| Fourier | 5 | 0.055 | 0.109 | 0.067 | 0.102 |
-| Fourier | 10 | 0.057 | 0.111 | 0.068 | 0.104 |
-| Fourier | 20 | 0.059 | 0.112 | 0.070 | 0.105 |
+**Random walk, gradient Monte Carlo, book's α** (Part 1; seeds 1000–1029; α = 10⁻⁴ polynomial,
+5×10⁻⁵ Fourier):
 
-**Random-walk step-size study** (seeds 0–29): the best α by mean √VE is 2.0×10⁻⁴ for every
-polynomial order (mean 0.162–0.166) and 7.9×10⁻⁵ for every Fourier order (0.100–0.103).
+| basis | order | final | mean |
+|---|---|---|---|
+| polynomial | 5 | 0.131 | 0.175 |
+| polynomial | 10 | 0.126 | 0.178 |
+| polynomial | 20 | 0.121 | 0.175 |
+| Fourier | 5 | 0.055 | 0.109 |
+| Fourier | 10 | 0.057 | 0.111 |
+| Fourier | 20 | 0.059 | 0.112 |
 
-**Maze, semi-gradient TD(0)** (seeds 1000–1029; normalized α, the agent uses α / E_μ[xᵀx]).
-The Part 2 comparison (`make maze-compare-bases-tuned`) uses the best α of each basis and order from
-the maze step-size study. The comparison reported in the appendix (`make maze-compare-bases`) uses one
-α per basis from an earlier order-20 pilot: 4.75×10⁻³ polynomial and 2.38×10⁻² Fourier.
+**Random-walk step-size study** (order 20, seeds 0–29): the best α by AUC is 2.0×10⁻⁴ for polynomial
+(AUC 0.162) and 7.9×10⁻⁵ for Fourier (AUC 0.103). `make compare-bases-tuned` reruns the comparison
+at these step sizes.
 
-| basis | order | Part 2 α (tuned) | final, Part 2 | final, appendix (pilot α) |
-|---|---|---|---|---|
-| polynomial | 5 | 5.99×10⁻⁴ | 0.0120 | 0.0120 |
-| polynomial | 10 | 1.89×10⁻³ | 0.0072 | 0.0075 |
-| polynomial | 20 | 3.00×10⁻³ | 0.0046 | 0.0047 |
-| Fourier | 5 | 1.50×10⁻² | 0.0065 | 0.0067 |
-| Fourier | 10 | 7.54×10⁻³ | 0.0010 | 0.0018 |
-| Fourier | 20 | 7.54×10⁻³ | 0.0009 | 0.0016 |
-
-**Maze step-size study** (seeds 0–29): best mean √VE 0.0123 / 0.0079 / 0.0054 for polynomial orders
-5 / 10 / 20 and 0.0069 / 0.0014 / 0.0013 for Fourier. Polynomial orders 10 and 20 diverge (every
-seed) from α ≈ 0.12 and 0.038; no Fourier run diverges on the grid.
+**Maze, semi-gradient TD(0)** (Part 2): `make maze-step-size-study` picks each basis's order-20 best
+α, which goes into `configs/maze_compare_bases.toml`; `make maze-compare-bases` then runs the
+comparison. *Results pending the rerun with plain step sizes.*
 
 ## Seeds and reproducibility
 
@@ -182,11 +175,10 @@ configs/                      every setting, as TOML files (edit these)
   env/random_walk.toml        the walk: n_states, step_range, gamma
   env/maze.toml               the maze: rows, cols, start, goal, walls, gamma
   compare_bases.toml          random walk: Fourier vs polynomial at the book's step sizes
-  compare_bases_tuned.toml    the same near each basis's best step size
-  step_size_study.toml        random walk: step sizes for every basis and order
-  maze_compare_bases.toml     maze: TD(0), Fourier vs polynomial
-  maze_compare_bases_tuned.toml  the same with each (basis, order) at its best step size
-  maze_step_size_study.toml   maze: step sizes for every basis and order
+  compare_bases_tuned.toml    the same at each basis's order-20 best step size
+  step_size_study.toml        random walk: step sizes for each basis at order 20
+  maze_compare_bases.toml     maze: TD(0), Fourier vs polynomial at each basis's order-20 best step size
+  maze_step_size_study.toml   maze: step sizes for each basis at order 20
 env/
   random_walk.py              RandomWalk, transition_model(), true_values(), state_distribution()
   maze.py                     Maze, transition_model(), true_values(), state_distribution(), coordinates()
@@ -237,7 +229,7 @@ print(rms_value_error(features.matrix() @ agent.w, true_values()[1:-1], state_di
 episode (Section 9.3). Semi-gradient TD(0) updates w ← w + α (R + γ v̂(S′) − v̂(S)) x(S) after
 every step, with v̂(G) = 0 (Section 9.3). The bases scale states to [0, 1]: x_i = s̃^i and
 cos(iπs̃) on the walk, and Π s_j^c_j and cos(π c·s) over c ∈ {0..n}² on the maze, so order n has
-(n+1)² features (Section 9.5). Maze step sizes are normalized by E_μ[xᵀx] (Eq. 9.19).
+(n+1)² features (Section 9.5). Both agents use the step size α as given, without scaling.
 
 ## Tests
 

@@ -27,9 +27,9 @@ def plot_walk_sensitivity(results: dict[str, np.ndarray], alphas: np.ndarray, li
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Step-size study for every basis and order (log-spaced alpha grid).")
+    parser = argparse.ArgumentParser(description="Random-walk step-size study: gradient MC, each basis at order 20 by default.")
     parser.add_argument("--bases", nargs="+", choices=sorted(BASIS_NAMES), default=["polynomial", "fourier"], help="bases (default: %(default)s)")
-    parser.add_argument("--orders", type=int, nargs="+", default=[5, 10, 20], help="basis orders (default: %(default)s)")
+    parser.add_argument("--orders", type=int, nargs="+", default=[20], help="basis orders (default: %(default)s)")
     parser.add_argument("--alpha-min", type=float, default=1e-6, help="smallest step size (default: %(default)s)")
     parser.add_argument("--alpha-max", type=float, default=1e-3, help="largest step size (default: %(default)s)")
     parser.add_argument("--alphas-per-decade", type=int, default=10, help="grid points per factor of 10 (default: %(default)s)")

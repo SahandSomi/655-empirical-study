@@ -1,16 +1,18 @@
-# Maze step-size study for every basis and order: semi-gradient TD(0), Fourier and polynomial.
-#   python -m experiments.maze_step_size_study
-# Command-line options override these values, e.g. --orders 5 10 --alphas-per-decade 4.
-# These defaults are 6 feature maps x 41 step sizes x 30 seeds = 7380 runs (order 20 alone, 2460 runs,
-# took about 1 h 40 min on 6 processes).
+# Maze step-size study: semi-gradient TD(0), AUC (mean sqrt(VE) over all episodes) against a log-spaced
+# grid of step sizes, for each basis at order 20 (441 features).
+#   python -m experiments.maze_step_size_study   (or: make maze-step-size-study)
+# Command-line options override these values, e.g. --alphas-per-decade 4 --seeds 10.
+# The best step size of each basis (printed at the end) goes into configs/maze_compare_bases.toml.
+# These defaults are 2 feature maps x 41 step sizes x 30 seeds = 2460 runs (about 1 h 40 min on 6 processes).
 
-bases = ["polynomial", "fourier"]   # all with semi-gradient TD(0)
-orders = [5, 10, 20]                # each order is run for every basis; (order + 1)^2 features
+bases = ["polynomial", "fourier"]   # both with semi-gradient TD(0)
+orders = [20]                       # the study tunes at order 20 only; (order + 1)^2 features
 
-# Normalized step sizes: the agent uses alpha / E_mu[x.x]. The pilot found every line's best
-# step size inside this range.
-alpha_min = 3e-5
-alpha_max = 0.3
+# Plain step sizes: the agent uses alpha as given, as on the random walk. The range is expected to hold
+# both bases' best values (about 3e-5 Fourier, 6e-4 polynomial) and the onset of divergence (about 5e-3).
+# If a best value lands on an end of the grid, widen the range and rerun.
+alpha_min = 1e-6
+alpha_max = 1e-2
 alphas_per_decade = 10     # grid points per factor of 10, evenly spaced on a log scale
 
 seeds = 30                 # runs per (basis, step size), seeds seed_start..seed_start+seeds-1

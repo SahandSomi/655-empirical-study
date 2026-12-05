@@ -15,7 +15,6 @@ SCRIPTS = [
     (compare_bases, "compare_bases_tuned.toml"),
     (step_size_study, "step_size_study.toml"),
     (maze_compare_bases, "maze_compare_bases.toml"),
-    (maze_compare_bases, "maze_compare_bases_tuned.toml"),
     (maze_step_size_study, "maze_step_size_study.toml"),
 ]
 

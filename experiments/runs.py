@@ -107,35 +107,25 @@ def run_random_walk(config: WalkConfig, episodes: int, seed: int, v_true: np.nda
 
 @dataclass(frozen=True)
 class MazeConfig:
-    """One maze setup for semi-gradient TD(0): a basis and order, and a normalized step size."""
+    """One maze setup for semi-gradient TD(0): a basis and order, and a step size."""
 
     basis: str
     order: int
     alpha: float
 
 
-def feature_norm(features: FeatureMap, mu: np.ndarray) -> float:
-    """E_mu[x^T x]: mean squared length of the feature vector under mu (indexed by state number)."""
-    X = features.matrix()
-    return float(mu[1:] @ (X * X).sum(axis=1))
-
-
 def run_maze(config: MazeConfig, episodes: int, seed: int, v_true: np.ndarray, mu: np.ndarray) -> np.ndarray:
     """Train a fresh semi-gradient TD(0) agent for ``episodes`` episodes on a freshly seeded maze;
     return sqrt(VE) per episode.
 
-    ``config.alpha`` is a normalized step size: the agent uses alpha / E_mu[x^T x] (Sutton & Barto,
-    Eq. 9.19). A 2D basis of order n has (n + 1)^2 features, so ||x||^2 grows quickly with the
-    order (Fourier: about 21, 69 and 246 for orders 5, 10 and 20); normalizing lets one alpha per
-    basis suit every order.
-
+    ``config.alpha`` is the step size the agent uses, unscaled, as on the random walk.
     ``v_true`` and ``mu`` are indexed by state number (length N_STATES + 1, goal at index 0).
     """
     features = cached_features(
         ("maze", config.basis, config.order),
         lambda: make_features(config.basis, maze.N_STATES, order=config.order, coords=maze.coordinates()),
     )
-    agent = SemiGradientTD0(features, config.alpha / feature_norm(features, mu), gamma=maze.GAMMA)
+    agent = SemiGradientTD0(features, config.alpha, gamma=maze.GAMMA)
     env = maze.Maze(seed=seed)
     X, v_true_s, mu_s = features.matrix(), v_true[1:], mu[1:]
     errors = np.empty(episodes)

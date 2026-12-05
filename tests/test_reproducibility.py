@@ -96,8 +96,7 @@ def test_parallel_maze_sweep_equals_serial_runs():
 # --- seed policy ---------------------------------------------------------------------
 
 TUNING_CONFIGS = ["step_size_study.toml", "maze_step_size_study.toml"]
-EVALUATION_CONFIGS = ["compare_bases.toml", "compare_bases_tuned.toml", "maze_compare_bases.toml",
-                      "maze_compare_bases_tuned.toml"]
+EVALUATION_CONFIGS = ["compare_bases.toml", "compare_bases_tuned.toml", "maze_compare_bases.toml"]
 
 
 def seed_range(config_file):

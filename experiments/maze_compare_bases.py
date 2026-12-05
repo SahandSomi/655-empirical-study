@@ -12,9 +12,9 @@ from experiments.runs import BASIS_NAMES, MazeConfig, basis_label, maze_truth, r
 from plotting.curves import plot_learning_curves
 from plotting.style import COLORS, format_alpha, format_seeds, save_figure, style_legend
 
-# Normalized step sizes (see run_maze), the best of a 1000-episode pilot of the maze step-size study at
-# order 20; configs/maze_compare_bases.toml repeats them.
-DEFAULT_ALPHAS = {"polynomial": 4.75e-3, "fourier": 2.38e-2}
+# Fallback step sizes only: configs/maze_compare_bases.toml sets the values actually used, the best
+# step sizes of the order-20 maze step-size study (python -m experiments.maze_step_size_study).
+DEFAULT_ALPHAS = {"polynomial": 6e-4, "fourier": 3e-5}
 
 
 def scientific(alpha: float) -> str:
@@ -35,7 +35,7 @@ def plot_maze_comparison(errors: np.ndarray, configs: list[MazeConfig], episodes
     labels = [basis_label(configs[i].basis, configs[i].order) for i in lines]
     alphas = {c.basis: c.alpha for c in configs}
     if all(c.alpha == alphas[c.basis] for c in configs):  # one step size per basis: name it in the subtitle
-        step_sizes = "α = " + ", ".join(f"{format_alpha(alphas[b])} {BASIS_NAMES[b]}" for b in bases)  # normalized, see run_maze
+        step_sizes = "α = " + ", ".join(f"{format_alpha(alphas[b])} {BASIS_NAMES[b]}" for b in bases)
     else:  # the step size varies with order: name it in each line's label
         labels = [f"{label}, α = {scientific(configs[i].alpha)}" for label, i in zip(labels, lines)]
         step_sizes = "α per basis and order"
@@ -67,9 +67,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="basis orders (default: %(default)s)")
     for basis, alpha in DEFAULT_ALPHAS.items():
         parser.add_argument(f"--alpha-{basis}", type=float, nargs="+", default=alpha,
-                            help=f"normalized step size for the {BASIS_NAMES[basis]} basis: one value for every "
-                                 f"order, or one per order, in the order of --orders; the agent uses "
-                                 f"alpha / E_mu[x.x] (default: %(default)s)")
+                            help=f"step size for the {BASIS_NAMES[basis]} basis: one value for every "
+                                 f"order, or one per order, in the order of --orders (default: %(default)s)")
     add_run_args(parser, seed_start=EVALUATION_SEED_START, episodes=5000, out_dir="results/maze_compare_bases")
     args = parse_args(parser, argv, "maze_compare_bases.toml")
     if len(args.bases) * len(args.orders) > len(COLORS):

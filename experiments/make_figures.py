@@ -77,9 +77,6 @@ def main(argv: list[str] | None = None) -> int:
                         help="output of experiments.step_size_study (default: %(default)s)")
     parser.add_argument("--maze", type=Path, default=Path("results/maze_compare_bases/errors.npz"),
                         help="output of experiments.maze_compare_bases (default: %(default)s)")
-    parser.add_argument("--maze-tuned", type=Path, default=Path("results/maze_compare_bases_tuned/errors.npz"),
-                        help="output of experiments.maze_compare_bases with configs/maze_compare_bases_tuned.toml "
-                             "(default: %(default)s)")
     parser.add_argument("--maze-step-size", type=Path, default=Path("results/maze_step_size_study/results.npz"),
                         help="output of experiments.maze_step_size_study (default: %(default)s)")
     parser.add_argument("--out-dir", type=Path, default=Path("report/figures"),
@@ -96,8 +93,6 @@ def main(argv: list[str] | None = None) -> int:
          "compare_bases --config configs/compare_bases_tuned.toml"),
         (step_size, args.step_size_study, out / "step_size_{metric}.pdf", "step_size_study"),
         (maze_learning_curves, args.maze, out / "maze_learning_curves.pdf", "maze_compare_bases"),
-        (maze_learning_curves, args.maze_tuned, out / "maze_learning_curves_tuned.pdf",
-         "maze_compare_bases --config configs/maze_compare_bases_tuned.toml"),
         (maze_step_size, args.maze_step_size, out / "maze_step_size_{metric}.pdf", "maze_step_size_study"),
     ]:
         if path.exists():
